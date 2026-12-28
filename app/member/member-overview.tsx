@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, FileText, Gift, LogOut, UserRound, Wrench } from "lucide-react";
+import { ArrowUpRight, FileText, Gift, LogOut, TicketCheck, UserRound, Wrench } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import NextBestActionPanel from "./next-best-action-panel";
 import { useMemberSession, type MemberPortalResponse } from "./member-auth-gate";
@@ -196,6 +196,7 @@ export function MemberAccountHero() {
     <div className={styles.accountActions} aria-label="Account quick actions">
       <Link href="/tools" target="_blank" rel="noopener noreferrer"><Wrench size={15} aria-hidden="true" />Open Tools</Link>
       <Link href="/prompts" target="_blank" rel="noopener noreferrer"><FileText size={15} aria-hidden="true" />Browse Prompts</Link>
+      <a href={isAdmin ? "/redeem/admin" : "/redeem"}><TicketCheck size={15} aria-hidden="true" />{isAdmin ? "Manage codes" : "Redeem code"}</a>
       <Link href="/refer"><Gift size={15} aria-hidden="true" />Refer &amp; Earn</Link>
       <Link href={username ? `/prompts/u/${encodeURIComponent(username)}` : "/member?section=profile#community-profile"} target={username ? "_blank" : undefined} rel={username ? "noopener noreferrer" : undefined}><UserRound size={15} aria-hidden="true" />View Profile</Link>
     </div>
