@@ -199,6 +199,7 @@ export default function CheckoutClient({
             </div>
           </section>
 
+          <p className={styles.billingNote}>Already have a purchase code? <a href="/redeem"><strong>Redeem it here</strong></a></p>
           <section className={styles.paymentSection} aria-labelledby="payment-heading">
             <div className={styles.sectionHeader}>
               <span className={styles.paymentIcon} aria-hidden="true">

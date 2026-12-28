@@ -5,6 +5,12 @@ const TOOLS_ORIGIN = "https://tool-directory-ochre.vercel.app";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      { source: "/redeem", destination: "/prompts/redeem", permanent: false },
+      { source: "/redeem/admin", destination: "/prompts/redeem/admin", permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       {
