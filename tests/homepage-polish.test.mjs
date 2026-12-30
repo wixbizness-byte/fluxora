@@ -23,7 +23,7 @@ test("homepage search UI is removed", () => {
 test("cinematic home offers the quiz and direct directory before the carousel", () => {
   const page = read("app/cinematic.tsx");
   const actions = page.slice(page.indexOf("data-hero-actions"), page.indexOf("<Reel "));
-  assert.match(actions, /href="\/start\?quiz=1"[^>]*>\s*Help me choose/);
+  assert.match(actions, /href="\/start\?quiz=1"[^>]*>\s*Start creating/);
   assert.match(actions, /href="\/tools"[^>]*>[\s\S]*Browse tools/);
   assert.equal(actions.match(/<a /g)?.length, 2);
   assert.match(page, /onTouchEnd/);
@@ -59,7 +59,10 @@ test("the homepage limits automatic video to compact, silent-ready center previe
   assert.match(source, /prefers-reduced-motion: reduce/);
   assert.match(source, /saveData/);
   assert.match(source, /document.hidden/);
-  assert.match(source, /Pause previews/);
+  assert.match(source, /Pause motion/);
+  assert.match(source, /autoPlay=\{active\}/);
+  assert.match(source, /src=\{clip\}/);
+  assert.match(source, /:\s*item.video;/);
   assert.match(source, /player\.pause\(\)/);
   const dir = new URL("../public/showcase/mini/", import.meta.url);
   const files = fs.readdirSync(dir);
@@ -84,4 +87,15 @@ test("the public site uses the same phone navigation and footer beyond the hero"
     assert.match(page, /<FxNav /, route);
     assert.match(page, /<StudioFooter\s*\/>/, route);
   }
+});
+
+test("the reel keeps arrows and dots without overlays or background waves", () => {
+  const source = read("app/cinematic.tsx");
+  const controls = source.slice(source.indexOf('className="reel-controls"'), source.indexOf("export default function Cinematic"));
+  assert.match(controls, /Previous example/);
+  assert.match(controls, /Next example/);
+  assert.match(controls, /className="dots"/);
+  assert.doesNotMatch(controls, /[Pp]ause|[Pp]lay/);
+  assert.doesNotMatch(source, /media-tag|className="waves"|Help me choose/);
+  assert.match(read("app/page.tsx"), /Start creating/);
 });

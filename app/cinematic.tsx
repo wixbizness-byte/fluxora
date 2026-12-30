@@ -3,12 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Image as Photo,
   LayoutGrid,
   Maximize2,
-  Play,
-  Pause,
-  Video,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -120,11 +116,12 @@ function Reel({
   const touch = useRef([0, 0]);
   const count = items.length;
   const active = visible && !modal && !paused && !limited;
-  // Keep a paused frame in place. Never start a full campaign in the carousel.
+  // Only the visible center card may stream. Prefer the compressed local preview.
   const showClip = visible && !modal && !limited;
   useEffect(() => {
     const player = video.current;
     if (!player) return;
+    player.muted = true;
     if (!active) player.pause();
     else
       void player.play().catch(() => {
@@ -194,6 +191,15 @@ function Reel({
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >
+      {!limited && (
+        <button
+          type="button"
+          className="motion-shortcut"
+          onClick={() => setPaused((value) => !value)}
+        >
+          {paused ? "Resume motion" : "Pause motion"}
+        </button>
+      )}
       <div
         className="fan"
         onPointerEnter={(e) => setHover(e.pointerType === "mouse")}
@@ -211,15 +217,20 @@ function Reel({
         {offsets.map((offset) => {
           const key = (index + offset + count) % count,
             item = items[key],
-            clip = clips[item.video];
+            clip = clips[item.video]
+              ? "/showcase/mini/" + clips[item.video] + ".mp4"
+              : item.video;
           return (
             <button
               className={"film f" + (offset + 1)}
               key={key}
               onClick={() => (offset ? move(offset) : select(item))}
               aria-label={
-                (offset ? "Feature " : item.video ? "Play " : "View ") +
-                item.title
+                (offset
+                  ? "Feature "
+                  : item.video
+                    ? "Watch full video "
+                    : "View ") + item.title
               }
             >
               <Poster item={item} hero />
@@ -230,77 +241,48 @@ function Reel({
                   tabIndex={-1}
                   muted
                   playsInline
+                  autoPlay={active}
                   preload="none"
                   loop
                   disablePictureInPicture
-                  src={"/showcase/mini/" + clip + ".mp4"}
+                  src={clip}
                   onPlaying={(e) => (e.currentTarget.dataset.ready = "true")}
                   onError={(e) => e.currentTarget.removeAttribute("data-ready")}
                 />
               )}
               {!offset && (
-                <>
-                  <span className="media-tag">
-                    {item.video ? (
-                      <>
-                        <Video size={15} />
-                        Video
-                      </>
-                    ) : (
-                      <>
-                        <Photo size={15} />
-                        Photo
-                      </>
-                    )}
-                  </span>
-                  <span className="filmname">
-                    <span>{item.title}</span>
-                    <i>
-                      {item.video ? (
-                        <Play fill="currentColor" size={17} />
-                      ) : (
-                        <Maximize2 size={17} />
-                      )}
-                    </i>
-                  </span>
-                </>
+                <span className="filmname">
+                  <span>{item.title}</span>
+                  <i>
+                    <Maximize2 size={17} />
+                  </i>
+                </span>
               )}
             </button>
           );
         })}
       </div>
-      <div className="reel-controls" data-many={count > 6}>
-        {count > 1 && (
-          <>
-            <button aria-label="Previous example" onClick={() => move(-1)}>
-              <ArrowLeft size={18} />
-            </button>
-            <div className="dots">
-              {items.map((item, i) => (
-                <button
-                  key={i}
-                  aria-label={"Show " + item.title}
-                  aria-pressed={index === i}
-                  className={index === i ? "on" : ""}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-            <button aria-label="Next example" onClick={() => move(1)}>
-              <ArrowRight size={18} />
-            </button>
-          </>
-        )}
-        {!limited && (
-          <button
-            className="pause"
-            aria-label={paused ? "Resume previews" : "Pause previews"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}
+      {count > 1 && (
+        <div className="reel-controls" data-many={count > 6}>
+          <button aria-label="Previous example" onClick={() => move(-1)}>
+            <ArrowLeft size={18} />
           </button>
-        )}
-      </div>
+          <div className="dots">
+            {items.map((item, i) => (
+              <button
+                key={i}
+                aria-label={"Show " + item.title}
+                aria-pressed={index === i}
+                className={index === i ? "on" : ""}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
+          <button aria-label="Next example" onClick={() => move(1)}>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -314,30 +296,6 @@ export default function Cinematic({ items }: { items: Example[] }) {
   return (
     <div className="fx-cine">
       <section className="fx-hero">
-        <svg
-          className="waves"
-          aria-hidden="true"
-          viewBox="0 0 1500 640"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="wire">
-              <stop stopColor="#723bfa" stopOpacity="0" />
-              <stop offset=".41" stopColor="#723bfa" />
-              <stop offset=".68" stopColor="#ae91ff" />
-              <stop offset="1" stopColor="#723bfa" />
-            </linearGradient>
-          </defs>
-          {Array.from({ length: 42 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-20 ${430 + 6 * i} C410 ${910 - 5 * i} 715 ${212 + i * 9} 984 ${348 + i * 3} S1360 ${435 - i * 7} 1570 ${60 + i * 5}`}
-              fill="none"
-              stroke="url(#wire)"
-              strokeWidth=".85"
-            />
-          ))}
-        </svg>
         <div className="wrap stage">
           <div className="pitch">
             <span className="fx-eyebrow">
@@ -355,7 +313,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
             </p>
             <div className="actions" data-hero-actions>
               <a className="primary" href="/start?quiz=1">
-                Help me choose <ArrowRight size={18} />
+                Start creating <ArrowRight size={18} />
               </a>
               <a href="/tools" className="sub">
                 <LayoutGrid size={17} />
@@ -389,15 +347,6 @@ export default function Cinematic({ items }: { items: Example[] }) {
                   <button className="card" onClick={() => select(item)}>
                     <span className="cover">
                       <Poster item={item} />
-                      <span className="media-tag">
-                        {item.video ? (
-                          <>
-                            <Play size={13} /> Play
-                          </>
-                        ) : (
-                          <Photo size={15} />
-                        )}
-                      </span>
                       <span className="open">
                         <ArrowUpRight />
                       </span>

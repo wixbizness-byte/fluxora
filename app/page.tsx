@@ -193,7 +193,7 @@ export default async function HomePage() {
           </h2>
           <div>
             <a href="/start?quiz=1">
-              Help me choose <ArrowRight size={18} />
+              Start creating <ArrowRight size={18} />
             </a>
             <a href="/tools">
               Browse tools <ArrowUpRight size={18} />
