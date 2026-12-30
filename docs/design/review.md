@@ -39,3 +39,5 @@ Installed UI UX Pro Max with ui-ux-pro-max-cli 2.15.0 in Codex offline mode. Run
 Impeccable 4.13.22 can flag issues for manual review. With the engine available, run the project wrapper on the affected files. Keep hooks optional.
 
     .agents/skills/impeccable/scripts/impeccable detect app --json
+
+[Unslop](https://github.com/heydamir/unslop) by [Damir Sokolovsky](https://heydamir.design/unslop) is installed in `.agents/skills/unslop` under [CC BY 4.0](../../.agents/skills/unslop/LICENSE). The skill files are unchanged from [86c7e48](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop). Use `$unslop` to review a screen for hierarchy, spacing, imagery and motion. Keep Fluxora's approved palette and check the mobile layout first.
