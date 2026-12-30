@@ -59,8 +59,8 @@ export function HomeOutputGallery({ rows }: { rows: GalleryRows }) {
     if (!gallery) return;
 
     if (!("IntersectionObserver" in window)) {
-      setRowsVisible(true);
-      return;
+      const frame = requestAnimationFrame(() => setRowsVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
 
     const saveData =

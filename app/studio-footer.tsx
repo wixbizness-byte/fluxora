@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import s from "./studio-footer.module.css";
 
@@ -5,16 +6,16 @@ export function StudioFooter() {
   return (
     <footer className={s.footer}>
       <div className={s.inner}>
-        <a className={s.logo} href="/">
+        <Link prefetch={false} className={s.logo} href="/">
           <img alt="" src="/fluxora-logo.svg" width="36" height="36" />
           Fluxora
-        </a>
+        </Link>
         <nav aria-label="Create">
           <strong>Create</strong>
           <a href="/tools">Tools</a>
           <a href="/prompts">Prompts</a>
           <a href="/start">Guide</a>
-          <a href="/shop">Shop</a>
+          <Link prefetch={false} href="/shop">Shop</Link>
         </nav>
         <nav aria-label="Account">
           <strong>Account</strong>

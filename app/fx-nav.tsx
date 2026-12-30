@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -45,10 +46,10 @@ export function FxNav({
       }}
     >
       <div className={s.bar}>
-        <a href="/" className={s.logo}>
+        <Link prefetch={false} href="/" className={s.logo}>
           <img alt="" width="34" height="34" src="/fluxora-logo.svg" />
           Fluxora
-        </a>
+        </Link>
         <button
           className={s.toggle}
           ref={toggle}
