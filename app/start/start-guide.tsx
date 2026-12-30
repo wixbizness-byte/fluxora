@@ -29,9 +29,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { PageContainer, SiteHeader } from "../components/fluxora";
+import { PageContainer } from "../components/fluxora";
 import { TELEGRAM_COMMUNITY_URL } from "../lib/community-links";
-import StartSilkBackdrop, { type StartFxScene } from "./start-silk-backdrop";
+import { FxNav } from "../fx-nav";
+import { type StartFxScene } from "./start-silk-backdrop";
 import styles from "./start-guide.module.css";
 
 type QuizOption = {
@@ -157,7 +158,10 @@ export default function StartGuide() {
         return response.json() as Promise<QuizConfig>;
       })
       .then((data) => {
-        if (!cancelled) setConfig(data);
+        if (cancelled) return;
+        if (!data.questions?.length) throw new Error("No active questions. Browse the tools instead.");
+        setConfig(data);
+        if (new URLSearchParams(location.search).get("quiz")==="1") setStage("quiz");
       })
       .catch((error) => {
         if (!cancelled) {
@@ -329,39 +333,25 @@ export default function StartGuide() {
   }
 
   return (
-    <main className={`fluxora-theme ${styles.page}`} data-home-theme="gold">
-      <StartSilkBackdrop />
-
-      <SiteHeader
-        links={[
-          { href: "/tools", label: "Tools", target: "_blank" },
-          { href: "/prompts", label: "Prompts", target: "_blank" },
-        ]}
-        cta={{
-          href: TELEGRAM_COMMUNITY_URL,
-          label: "Join Community",
-          target: "_blank",
-        }}
-      />
-
+    <main className={`fluxora-theme ${styles.page}`} data-home-theme="cinematic">
+      <FxNav current="/start" />
       <div className={styles.contentLayer}>
         {stage === "intro" && (
           <section className={styles.intro}>
             <PageContainer className={styles.introInner}>
-              <h1>Tell us what you want to make. We&apos;ll find your best way to grow.</h1>
+              <h1>Find the right tool for your next project.</h1>
               <div className={styles.introActions}>
                 <button
                   className={styles.primaryButton}
                   type="button"
-                  onClick={() => startQuiz(false)}
-                  disabled={!config}
+                  onClick={() => configError ? location.reload() : startQuiz(false)}
+                  disabled={!config && !configError}
                 >
-                  {config ? "Start the quiz" : "Loading quiz…"}
+                  {configError ? "Retry" : config ? "Start the quiz" : "Loading quiz…"}
                 </button>
                 <a
                   className={styles.ghostButton}
                   href="/tools"
-                  target="_blank"
                   rel="noopener noreferrer"
                 >
                   Browse tools
@@ -380,6 +370,7 @@ export default function StartGuide() {
                 <button className={styles.backButton} type="button" onClick={back} aria-label="Go back">
                   <ArrowLeft size={18} />
                 </button>
+                <a href="/tools" style={{fontSize:13,whiteSpace:"nowrap"}}>Skip to tools</a>
                 <div className={styles.progressTrack}>
                   <span style={{ width: `${progress}%` }} />
                 </div>
@@ -424,6 +415,7 @@ export default function StartGuide() {
                           key={option.value}
                           className={`${styles.optionCard} ${selected ? styles.optionSelected : ""}`}
                           type="button"
+                          aria-pressed={selected}
                           onClick={() =>
                             current.type === "multi"
                               ? toggleMulti(current, option.value)

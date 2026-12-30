@@ -163,7 +163,7 @@
 
 .quizTop {
   display: grid;
-  grid-template-columns: 40px minmax(0,1fr) auto;
+  grid-template-columns: 40px auto minmax(0,1fr) auto;
   gap: 16px;
   align-items: center;
   margin-bottom: 44px;
@@ -776,3 +776,9 @@
     transition: none;
   }
 }
+.page[data-home-theme="cinematic"] { background:#18181c; --fluxora-color-surface:#222228;--fluxora-color-border:#414149;--fluxora-color-brand:#beabff }
+.page .primaryButton {color:#18181c;background:#b9f500;border:0;box-shadow:none;min-height:48px}
+.page .optionSelected {background:#392465;border-color:#bc9eff}
+.page .progressTrack span {background:#b9f500}
+.page .quizBar{background:#18181c;padding-bottom:env(safe-area-inset-bottom)}
+.page textarea{font-size:16px}

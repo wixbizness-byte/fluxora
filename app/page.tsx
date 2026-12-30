@@ -5,10 +5,12 @@ import { Card } from "./components/fluxora/card";
 import { PageContainer } from "./components/fluxora/page-container";
 import { SectionHeading } from "./components/fluxora/section-heading";
 import { SiteFooter } from "./components/fluxora/site-footer";
-import { SiteHeader } from "./components/fluxora/site-header";
+import { FxNav } from "./fx-nav";
+import Cinematic from "./cinematic";
+import {queryOne} from "./lib/supabase";
+import {type Showcase,defaults,validItem} from "./showcase";
+import {unstable_cache} from "next/cache";
 import { HomeOutputGallery } from "./home-output-gallery";
-import { HomeDnaBackdrop } from "./home-dna-backdrop";
-import { HomeTextReveal } from "./home-text-reveal";
 import { MESSENGER_COMMUNITY_URL, TELEGRAM_COMMUNITY_URL } from "./lib/community-links";
 import { loadHomepageContent } from "./lib/homepage-content";
 import styles from "./home.module.css";
@@ -29,38 +31,24 @@ const destinations = [
   { title: "Karousel", description: "Discover curated clothing finds, outfit inspiration, and affiliate shopping recommendations.", href: "https://karousel.shop", icon: Store },
 ] as const;
 
+const campaigns=unstable_cache(async()=>{
+  const {data,error}=await queryOne<Showcase>("homepage_showcase","select=items&id=eq.main");
+  if(error||!Array.isArray(data?.items))return defaults;
+  const items=data.items.filter(validItem).slice(0,10);
+  return items.length?items:defaults;
+},["fx-showcase-v1"],{revalidate:60});
+
 export default async function HomePage() {
-  const content = await loadHomepageContent();
+  const [content,items] = await Promise.all([loadHomepageContent(),campaigns()]);
 
   return (
-    <main className={`fluxora-theme ${styles.page}`} data-home-theme="gold">
-      <HomeDnaBackdrop />
-      <HomeTextReveal />
-      <SiteHeader
-        links={[
-          { href: "/prompts", label: "Prompts", target: "_blank" },
-          { href: "/tools", label: "Tools", target: "_blank" },
-          { href: "/shop", label: "Shop" },
-        ]}
-        cta={{ href: "/start", label: "Start with Fluxora" }}
-      />
-
-      <section className={styles.hero}>
-        <PageContainer className={styles.heroFrame}>
-          <div className={styles.heroContent}>
-            <h1>Creator tools that turn ideas into output.</h1>
-            <p>Fluxora gives creators practical AI tools, workflows, and supporting prompts in one clean place — built to help you make more, faster.</p>
-            <div className={styles.heroActions} data-hero-actions>
-              <Button href="/tools">Explore tools <ArrowUpRight size={16} /></Button>
-              <Button href="/start" variant="secondary">Start with Fluxora</Button>
-            </div>
-          </div>
-        </PageContainer>
-      </section>
+    <main className={`fluxora-theme ${styles.page}`} data-home-theme="cinematic">
+      <FxNav current="/"/>
+      <Cinematic items={items}/>
 
       <PageContainer className={styles.content}>
         <section className={styles.destinations} data-destinations>
-          <SectionHeading eyebrow="Explore Fluxora" title="Everything in one place." />
+          <SectionHeading eyebrow="Explore Fluxora" title="More from Fluxora" />
           <div className={styles.destinationGrid}>
             {destinations.map((item) => {
               const Icon = item.icon;
@@ -112,7 +100,7 @@ export default async function HomePage() {
         </section>
 
         <section className={styles.outputsSection} aria-label="Actual outputs made with Fluxora">
-          <SectionHeading eyebrow="Made with Fluxora" title="Actual Outputs, Actual Results" />
+          <SectionHeading eyebrow="Prompt gallery" title="Explore more examples" />
           <HomeOutputGallery rows={content.gallery} />
         </section>
 
@@ -134,7 +122,7 @@ export default async function HomePage() {
             <h2>Make something with Fluxora.</h2>
             <div className={styles.finalCtaActions}>
               <Button href="/tools">Explore Fluxora Tools <ArrowUpRight size={16} /></Button>
-              <Button href="/start" variant="secondary">Start with Fluxora</Button>
+              <Button href="/start?quiz=1" variant="secondary">Help me choose</Button>
             </div>
           </div>
         </section>

@@ -161,3 +161,6 @@
 .outputGalleryImageButton:focus-visible, .toolPreviewCard:focus-visible, .destinationLink:focus-visible, .previewClose:focus-visible, .previewMeta a:focus-visible { outline: 2px solid var(--fluxora-color-brand); outline-offset: 3px; }
 
 @media (max-width: 720px) { .outputGalleryTrack { --gallery-gap-half: 4px; } }
+.page[data-home-theme="cinematic"]{background:#18181c;--fluxora-color-canvas:#18181c;--fluxora-color-surface:#222228;--fluxora-color-brand:#beabff;--fluxora-color-border:#393940}
+.page .destinationCard,.page .faqItem,.page .toolPreviewCard,.page .finalCta{background:#222228;box-shadow:none;border-color:#393940}
+.page .destinations,.page .faqSection,.page .featuredTools{padding:30px 0}

@@ -1,5 +1,6 @@
 "use client";
 
+import ShowcaseEditor from "./showcase-editor";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { getSession, queryOne, queryRows, updateRow, type SupabaseSession } from "../lib/supabase";
 import { uploadHomepageMedia } from "../lib/homepage-media-upload";
@@ -124,21 +125,22 @@ export default function HomepageContentAdmin() {
         <div>
           <span>Homepage</span>
           <h2 id="homepage-controls-heading">Homepage content controls</h2>
-          <p>Configure the moving hero rows, three featured tool previews, and up to five homepage FAQ answers.</p>
+          <p>Configure the showcase, gallery rows, three featured tool previews, and up to five homepage FAQ answers.</p>
         </div>
         <a href="/" target="_blank" rel="noopener noreferrer">Preview homepage ↗</a>
       </div>
 
       <p className={styles.notice} role="status">{notice}</p>
+      <ShowcaseEditor />
 
       <div className={styles.sectionBlock}>
         <div className={styles.sectionTitle}>
-          <div><h3>3 moving image rows</h3><p>Fixed to 6 slots per row. Upload any image directly or paste an image URL. Each slot can link to a prompt, tool, workflow, GPT, or any other resource.</p></div>
+          <div><h3>More creator examples</h3><p>Fixed to 6 slots per row. Upload any image directly or paste an image URL. Each slot can link to a prompt, tool, workflow, GPT, or any other resource.</p></div>
           <strong>18 slots · max 6 per row</strong>
         </div>
         {rowOrder.map((rowName) => (
           <div className={styles.rowGroup} key={rowName}>
-            <h4>{rowName[0].toUpperCase() + rowName.slice(1)} row · {rowName === "middle" ? "moves right" : "moves left"}</h4>
+            <h4>{rowName[0].toUpperCase() + rowName.slice(1)} row</h4>
             <div className={styles.itemGrid}>
               {(groupedGallery[rowName] || []).map((row: GalleryRow) => (
                 <article className={styles.itemCard} key={row.id}>

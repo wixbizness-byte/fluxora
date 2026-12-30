@@ -1,6 +1,6 @@
 # Fluxora design foundation
 
-Proposed for three prototypes. The live website still has its existing styles. Start with [product intent](PRODUCT.md), the [audit](docs/design/phase-1.md) and [preview tokens](docs/design/design-tokens.css).
+Selected for Phase 3. Cinematic for home, Creator Hub for browsing. Keep Help me choose and Browse tools visible on mobile. Start with [product intent](PRODUCT.md), the [audit](docs/design/phase-1.md) and [preview tokens](docs/design/design-tokens.css).
 
 ## Visual hierarchy
 

@@ -1,6 +1,6 @@
 # Working on Fluxora
 
-For interface work, read [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and the [route audit](docs/design/phase-1.md). The redesign is at the foundation stage. Keep proposed tokens isolated from live CSS until the owner selects a direction. Build comparison prototypes separately. Do not treat a design review as permission to ship UI.
+For interface work, read [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and the [route audit](docs/design/phase-1.md). The selected direction is Cinematic for home, Creator Hub for tools and prompts. Keep the two phone-first entry actions in the first viewport.
 
 - Check route ownership in next.config.ts first. Changes here do not automatically update Tools, Prompts or standalone Gemini Canvas HTML. Use canonical Fluxora paths and preserve return destinations across sign-in. Check the originating repository before proposing a shared component change.
 - Use the project copies of Impeccable and UI UX Pro Max for relevant design reviews. Read their SKILL.md files. Treat generated suggestions as candidates. The user brief, verified product behavior and accessibility checks govern decisions. Avoid automatic hooks, uploads of private code or new runtime dependencies for design tooling.

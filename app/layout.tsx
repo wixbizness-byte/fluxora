@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./styles/fluxora-tokens.css";
 
-const inter = Inter({
+const inter = localFont({
+  src: "../public/showcase/inter.woff2", weight: "100 900",
   display: "swap",
-  subsets: ["latin"],
   variable: "--font-inter",
 });
 
