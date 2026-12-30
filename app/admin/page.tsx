@@ -1,5 +1,6 @@
 import AdminShell from "./admin-shell";
 import GoogleAdminGate from "./google-admin-gate";
+import AdminClient from "./admin-client";
 import HomepageContentAdmin from "./homepage-content-admin";
 import PricingTierAdminEnhancer from "./pricing-tier-admin-enhancer";
 
@@ -11,8 +12,10 @@ export const metadata = {
 export default function AdminPage() {
   return (
     <AdminShell>
-      <HomepageContentAdmin />
-      <GoogleAdminGate />
+      <GoogleAdminGate>
+        <HomepageContentAdmin />
+        <AdminClient />
+      </GoogleAdminGate>
       <PricingTierAdminEnhancer />
     </AdminShell>
   );
