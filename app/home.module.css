@@ -142,11 +142,15 @@
 }
 .mosaic {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  aspect-ratio: 4.65;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: clamp(8px, 1vw, 16px);
 }
 .outputGalleryImageButton {
-  aspect-ratio: 3/4;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
   display: block;
   position: relative;
@@ -386,7 +390,25 @@
     display: none;
   }
   .mosaic {
-    grid-template-columns: repeat(3, 1fr);
+    aspect-ratio: 1.17;
+    grid-auto-flow: row;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mosaic[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mosaic[data-count="3"] > button:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .mosaic[data-count="5"] > button:first-child {
+    grid-row: span 2;
+  }
+  .mosaic:is([data-count="1"],[data-count="2"]) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
   }
   .outputGallery {
     min-height: calc(76vw + 66px);
@@ -453,7 +475,9 @@
   }
   .outputGalleryImageButton {
     border-radius: 9px;
-    aspect-ratio: 3/5;
+  }
+  .mosaic {
+    aspect-ratio: .94;
   }
   .outputGalleryImageButton span {
     padding: 6px;

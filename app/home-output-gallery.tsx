@@ -100,7 +100,7 @@ export function HomeOutputGallery({ rows }: { rows: GalleryRows }) {
       >
         {rowsVisible && groups.length > 0 && (
           <>
-            <div className={styles.mosaic} key={group}>
+            <div className={styles.mosaic} data-count={groups[group].length} key={group}>
               {groups[group].map((item) => (
                 <PreviewButton
                   item={item}
