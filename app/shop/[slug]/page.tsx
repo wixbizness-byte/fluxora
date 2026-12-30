@@ -1,17 +1,12 @@
+import { FxNav } from "../../fx-nav";
+import { StudioFooter } from "../../studio-footer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { SiteFooter, SiteHeader } from "../../components/fluxora";
 import { loadPublishedShopCard } from "../../lib/shop-public-cards";
 import styles from "../shop-cards.module.css";
 
 export const dynamic = "force-dynamic";
-const NAV = [
-  { href: "/start", label: "Guide" },
-  { href: "/tools", label: "Tools" },
-  { href: "/prompts", label: "Prompts" },
-  { href: "/shop", label: "Shop" },
-];
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -27,8 +22,8 @@ export default async function ShopProductPage({ params }: PageProps) {
   if (!card) notFound();
 
   return (
-    <div className={`fluxora-theme ${styles.page}`} data-home-theme="gold" data-shop-theme="true">
-      <SiteHeader links={NAV} cta={{ href: "/shop", label: "Back to shop" }} />
+    <div className={`fluxora-theme fx-studio ${styles.page}`} data-shop-theme="true">
+      <FxNav current="/shop" action={{href:"/shop",label:"Back to shop"}}/>
       <main className={styles.main}>
         <div className={styles.shell}>
           <a className={styles.detailBack} href="/shop"><ArrowLeft size={16} /> Back to catalog</a>
@@ -60,7 +55,7 @@ export default async function ShopProductPage({ params }: PageProps) {
           </article>
         </div>
       </main>
-      <SiteFooter links={NAV} meta="© 2026 Fluxora" />
+      <StudioFooter/>
     </div>
   );
 }

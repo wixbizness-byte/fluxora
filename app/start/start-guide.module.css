@@ -782,3 +782,18 @@
 .page .progressTrack span {background:#b9f500}
 .page .quizBar{background:#18181c;padding-bottom:env(safe-area-inset-bottom)}
 .page textarea{font-size:16px}
+
+.page .intro{min-height:calc(100svh - 76px);padding:48px 0 88px}
+.introInner:before{content:"";width:42px;height:16px;background:repeating-linear-gradient(90deg,#a985ff 0 8px,transparent 8px 16px);transform:skewX(-24deg);margin-bottom:24px}
+.page .intro h1{max-width:18ch;text-wrap:balance;font-size:clamp(36px,6vw,76px)}
+.page .optionCard{border-color:#45454d;background:#232329;min-height:96px}
+.page .optionCard.optionSelected{background:#352452;border-color:#c3afff}
+.page .optionCard:hover{border-color:#baa1ff}
+.page .progressTrack span{transition:none}
+.page .backButton{min-height:44px}
+.page a[href="/tools"]{display:inline-flex;align-items:center;min-height:44px}
+@keyframes step{from{opacity:.3;transform:translateY(8px)}}
+@media(prefers-reduced-motion:no-preference){
+.page .questionBlock,.page .introInner{animation:step .28s ease-out}
+.page .optionCard{transition:background-color .18s,border-color .18s}
+}

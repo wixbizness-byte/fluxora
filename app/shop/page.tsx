@@ -1,5 +1,6 @@
+import { FxNav } from "../fx-nav";
+import { StudioFooter } from "../studio-footer";
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader } from "../components/fluxora";
 import { loadPublishedShopCards } from "../lib/shop-public-cards";
 import ShopCardGrid from "./shop-card-grid";
 import styles from "./shop-cards.module.css";
@@ -10,28 +11,20 @@ export const metadata: Metadata = {
   description: "Explore Fluxora's curated digital catalog, visual previews, and product details.",
 };
 
-const NAV = [
-  { href: "/start", label: "Guide" },
-  { href: "/tools", label: "Tools" },
-  { href: "/prompts", label: "Prompts" },
-  { href: "/shop", label: "Shop" },
-  { href: "/member", label: "Member" },
-];
 
 export default async function ShopPage() {
   const catalog = await loadPublishedShopCards();
 
   return (
-    <div className={`fluxora-theme ${styles.page}`} data-home-theme="gold" data-shop-theme="true">
-      <SiteHeader links={NAV} cta={{ href: "/pricing", label: "View plans" }} />
+    <div className={`fluxora-theme fx-studio ${styles.page}`} data-shop-theme="true">
+      <FxNav current="/shop" action={{href:"/pricing",label:"View plans"}}/>
       <main className={styles.main}>
         <div className={styles.shell}>
           <header className={styles.hero}>
             <p className={styles.eyebrow}>Fluxora shop</p>
-            <h1>Discover what's <em>next.</em></h1>
+            <h1>Digital products</h1>
             <p className={styles.lead}>
-              Browse digital product previews with the same image-first experience as Fluxora Tools.
-              Product details are available; purchases are not enabled yet.
+              Preview upcoming releases. Purchases aren’t available yet.
             </p>
           </header>
           {catalog.status === "unavailable" ? (
@@ -48,7 +41,7 @@ export default async function ShopPage() {
           </p>
         </div>
       </main>
-      <SiteFooter links={NAV} meta="© 2026 Fluxora" />
+      <StudioFooter/>
     </div>
   );
 }

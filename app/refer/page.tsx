@@ -1,5 +1,7 @@
+import { FxNav } from "../fx-nav";
+import { StudioFooter } from "../studio-footer";
 import type { Metadata } from "next";
-import { Badge, PageContainer, SiteFooter, SiteHeader } from "../components/fluxora";
+import { Badge, PageContainer } from "../components/fluxora";
 import ReferralSectionTabs from "./referral-section-tabs";
 import styles from "./referral-section-tabs.module.css";
 
@@ -8,35 +10,25 @@ export const metadata: Metadata = {
   description: "Share your Fluxora referral link, manage Premium-day rewards, use referral tools, and climb permanent referral ranks.",
 };
 
-const NAV_LINKS = [
-  { href: "/start", label: "Guide" },
-  { href: "/prompts", label: "Prompts" },
-  { href: "/tools", label: "Tools" },
-  { href: "/member", label: "Member" },
-];
 
-const FOOTER_LINKS = [
-  ...NAV_LINKS,
-  { href: "/refer", label: "Refer & Earn" },
-];
 
 export default function ReferPage() {
   return (
-    <div className={`fluxora-theme ${styles.page}`}>
-      <SiteHeader links={NAV_LINKS} cta={{ href: "/pricing", label: "Pricing" }} />
+    <div className={`fluxora-theme fx-studio ${styles.page}`}>
+      <FxNav current="/refer" action={{href:"/pricing",label:"Pricing"}}/>
       <main className={styles.main}>
         <PageContainer>
           <section className={styles.intro} aria-labelledby="refer-heading">
             <Badge variant="brand">Refer & Earn</Badge>
-            <h1 id="refer-heading">Share Fluxora. Earn more access.</h1>
+            <h1 id="refer-heading">Referral rewards</h1>
             <p>
-              Manage your permanent referral link, earned access, product-specific sharing tools, and referral ranks from one place.
+              Share your link, track referrals and check your rewards.
             </p>
           </section>
         </PageContainer>
         <ReferralSectionTabs />
       </main>
-      <SiteFooter links={FOOTER_LINKS} meta="© 2026 Fluxora" />
+      <StudioFooter/>
     </div>
   );
 }

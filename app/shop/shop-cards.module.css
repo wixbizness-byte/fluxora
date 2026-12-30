@@ -3,13 +3,13 @@
   --fluxora-color-brand: #b5a3ff;
   --fluxora-color-brand-hover: #d0c3ff;
   --fluxora-color-brand-soft: #241e39;
-  --fluxora-color-canvas: #0b0e16;
-  --fluxora-color-surface: #121722;
-  --fluxora-color-surface-muted: #1b2230;
+  --fluxora-color-canvas: #18181c;
+  --fluxora-color-surface: #222227;
+  --fluxora-color-surface-muted: #292930;
   --fluxora-color-text: #f3f5fb;
   --fluxora-color-text-secondary: #c1c7d4;
   --fluxora-color-text-muted: #9aa5ba;
-  --fluxora-color-border: #2a3243;
+  --fluxora-color-border: #42424a;
   --fluxora-color-border-strong: #414d65;
   --fluxora-color-success: #4bd99b;
   --fluxora-color-warning: #f2ba64;
@@ -18,11 +18,11 @@
   min-height: 100vh;
   color: #ecebf6;
   color-scheme: dark;
-  background: #0b0e16;
+  background: #18181c;
 }
 .page .main {
   padding: 0 24px 100px;
-  background: #0b0e16;
+  background: #18181c;
 }
 .shell { max-width: 1192px; margin: 0 auto; }
 .hero { padding: 76px 0 37px; }
@@ -125,3 +125,18 @@
 }
 .supplierLink:hover { background: #d0c5ff; }
 .supplierInfo .supplierCaution { margin: 14px 0 0; color: #93a0b4; font-size: 12px; }
+
+.page .main{background:#18181c;min-height:calc(100svh - 76px)}
+.page .hero{padding-block:clamp(40px,6vw,80px) 4px}
+.page .hero h1{color:#fafafa;font-weight:700}
+.page .lead{color:#c4c3cf}
+.page .eyebrow{color:#c3afff}
+.page .search{background:#242429;border-color:#63616a;box-shadow:none}
+.page .toolbar{gap:12px;margin:24px 0}
+.page .card,.page .empty{background:#222228;border-color:#393941;box-shadow:none}
+.page .card .action{min-height:44px;color:#c9b7ff}
+.page .search:focus-within{border-color:#b699ff}
+.page .grid{gap:16px}
+@media(prefers-reduced-motion:no-preference){.page .action svg{transition:transform .2s}.page .card:hover .action svg{transform:translate(3px,-3px)}}
+
+.page:global(.fx-studio.fluxora-theme){--fluxora-color-brand:#c4afff;--fluxora-color-brand-soft:#372a57;--fluxora-color-brand-hover:#e0d5ff;background:#18181c}

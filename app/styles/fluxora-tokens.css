@@ -43,3 +43,18 @@
     linear-gradient(180deg, #fff 0%, var(--fluxora-color-canvas) 28%, #fcfbff 58%, var(--fluxora-color-canvas) 100%);
   font-family: var(--font-inter), Inter, Arial, sans-serif;
 }
+
+/* Public studio routes share the same header, action colors and type scale. */
+.fluxora-theme.fx-studio[class]{
+  --fluxora-color-brand:#723bfa;--fluxora-color-brand-hover:#6130dc;
+  --fluxora-color-brand-soft:#eee9ff;--fluxora-radius-xl:16px;
+  --fluxora-shadow-lg:0 12px 32px #15121d0d;--fluxora-shadow-md:0 4px 16px #15121d0c;
+  background:#18181c;
+}
+.fx-studio > main h1{font-weight:700;text-wrap:balance}
+.fx-studio > main :focus-visible{outline:2px solid #9f82ff;outline-offset:3px}
+.fx-studio > main input:not([type=radio]):not([type=checkbox]),.fx-studio > main select{font-size:16px}
+@keyframes studioIn{from{opacity:.25;transform:translateY(8px)}}
+@media(prefers-reduced-motion:no-preference){
+ .fx-studio > main h1,.fx-studio > main [role=tabpanel]:not([hidden]){animation:studioIn .32s cubic-bezier(.2,.8,.18,1)}
+}

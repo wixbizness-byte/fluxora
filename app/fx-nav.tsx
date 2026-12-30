@@ -22,7 +22,13 @@ const paths = [
   ["/pricing", "Pricing"],
   ["/member", "Member"],
 ];
-export function FxNav({ current }: { current: string }) {
+export function FxNav({
+  current,
+  action = { href: "/trial", label: "Try for free" },
+}: {
+  current: string;
+  action?: { href: string; label: string };
+}) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
@@ -65,8 +71,8 @@ export function FxNav({ current }: { current: string }) {
             </a>
           ))}
         </nav>
-        <a className={s.trial} href="/trial">
-          Try for free <ArrowUpRight size={16} />
+        <a className={s.trial} href={action.href}>
+          {action.label} <ArrowUpRight size={16} />
         </a>
       </div>
     </header>

@@ -2,13 +2,13 @@
   --fluxora-color-brand: #b5a3ff;
   --fluxora-color-brand-hover: #d0c3ff;
   --fluxora-color-brand-soft: #241e39;
-  --fluxora-color-canvas: #090c12;
-  --fluxora-color-surface: #121722;
-  --fluxora-color-surface-muted: #1b2230;
+  --fluxora-color-canvas: #18181c;
+  --fluxora-color-surface: #222227;
+  --fluxora-color-surface-muted: #292930;
   --fluxora-color-text: #f3f5fb;
   --fluxora-color-text-secondary: #c9cfdb;
   --fluxora-color-text-muted: #95a0b4;
-  --fluxora-color-border: #2a3243;
+  --fluxora-color-border: #42424a;
   --fluxora-color-border-strong: #3a4560;
   --fluxora-shadow-sm: 0 2px 6px rgba(0,0,0,.2), 0 6px 16px rgba(0,0,0,.14);
   --fluxora-shadow-md: 0 8px 28px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.2);
@@ -19,7 +19,7 @@
   background:
     radial-gradient(circle at 50% 0%, rgba(118,92,221,.12), transparent 34rem),
     radial-gradient(circle at 78% 38%, rgba(255,204,87,.045), transparent 30rem),
-    linear-gradient(180deg, #0b0e17 0%, #090c12 60%, #0c0f17 100%);
+    linear-gradient(180deg, #0b0e17 0%, #18181c 60%, #0c0f17 100%);
   font-family: var(--font-inter), Inter, Arial, sans-serif;
 }
 
@@ -30,16 +30,16 @@
 .installmentRestriction {
   margin-top: 14px;
   padding: 13px 14px;
-  border: 1px solid rgba(255, 204, 87, .36);
+  border: 1px solid rgba(153, 126, 255, .36);
   border-radius: var(--fluxora-radius-lg);
   color: #eadfbe;
-  background: rgba(255, 204, 87, .08);
+  background: rgba(153, 126, 255, .08);
   font-size: 12px;
   line-height: 1.55;
 }
 
 .installmentRestriction strong {
-  color: #ffe0a0;
+  color: #dbceff;
 }
 
 .main {
@@ -293,9 +293,9 @@
 }
 
 .installmentSchedule li:first-child::before {
-  border-color: #ffcc57;
-  background: #ffcc57;
-  box-shadow: 0 0 0 3px rgba(255, 204, 87, .14);
+  border-color: #b9f500;
+  background: #b9f500;
+  box-shadow: 0 0 0 3px rgba(153, 126, 255, .14);
 }
 
 .installmentSchedule li:not(:last-child)::after {
@@ -321,7 +321,7 @@
 }
 
 .installmentSchedule li:first-child span {
-  color: #ffe0a0;
+  color: #dbceff;
 }
 
 .paymentDetails {
@@ -540,3 +540,10 @@
     transform: none;
   }
 }
+
+.page .intro{padding-top:clamp(32px,5vw,72px)}
+.page .intro h1{font-size:clamp(34px,5vw,58px);color:#fafafa}
+.page .checkoutCard{box-shadow:none;background:#222228;border-color:#414148}
+.page .intro>p{color:#c9c8d0}
+
+.page:global(.fx-studio.fluxora-theme){--fluxora-color-brand:#c4afff;--fluxora-color-brand-soft:#372a57;--fluxora-color-brand-hover:#e0d5ff;background:#18181c}

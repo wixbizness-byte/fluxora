@@ -1,9 +1,9 @@
 "use client";
 
+import { FxNav } from "../fx-nav";
+import { StudioFooter } from "../studio-footer";
 import { AlertTriangle, ArrowRight, CalendarDays, Check, ChevronDown, Layers, X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { SiteFooter } from "../components/fluxora/site-footer";
-import { SiteHeader } from "../components/fluxora/site-header";
 import {
   fallbackAccessPlans,
   type AccessPlan,
@@ -231,23 +231,14 @@ export default function PricingClient() {
   }
 
   return (
-    <div className={`${styles.pricingPage} fluxora-theme`} data-home-theme="gold">
-      <SiteHeader
-        links={[
-          { href: "/start", label: "Guide" },
-          { href: "/prompts", label: "Prompts" },
-          { href: "/tools", label: "Tools" },
-          { href: "/pricing", label: "Pricing" },
-          { href: "/member", label: "Member" },
-        ]}
-        cta={{ href: "/refer", label: "Refer & Earn" }}
-      />
+    <div className={`${styles.pricingPage} fluxora-theme fx-studio`}>
+      <FxNav current="/pricing" action={{href:"/refer",label:"Refer & earn"}}/>
 
       <main className={styles.main}>
         <div className={styles.shell}>
           <section className={styles.intro} aria-labelledby="pricing-heading">
-            <h1 id="pricing-heading">One-time access. Pay it all now, or over 3 months.</h1>
-            <p>Premium and Creator are one-time purchases. Split either into 2 or 3 monthly payments with no added fees.</p>
+            <h1 id="pricing-heading">Choose your plan</h1>
+            <p>Pay once for Premium or Creator, or split the price into 2 or 3 monthly payments with no added fees.</p>
 
             <fieldset className={styles.paymentChoice}>
               <legend>How do you want to pay?</legend>
@@ -299,7 +290,7 @@ export default function PricingClient() {
                     <p className={styles.planDescription}>{copy.description}</p>
 
                     <div className={styles.priceArea} aria-live="polite">
-                      <div className={styles.priceBlock}>
+                      <div className={styles.priceBlock} key={payments}>
                         <strong>{display.amount}</strong>
                         <span>{display.unit}</span>
                       </div>
@@ -502,16 +493,7 @@ export default function PricingClient() {
         </div>
       </main>
 
-      <SiteFooter
-        links={[
-          { href: "/start", label: "Guide" },
-          { href: "/prompts", label: "Prompts" },
-          { href: "/tools", label: "Tools" },
-          { href: "/member", label: "Member" },
-          { href: "/refer", label: "Refer & Earn" },
-        ]}
-        meta={<>© 2026 Fluxora. Create, ideate, generate.</>}
-      />
+      <StudioFooter/>
 
       {selectedResource && selectedPlan ? (
         <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closePreview(); }}>

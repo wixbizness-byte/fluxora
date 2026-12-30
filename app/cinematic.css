@@ -57,7 +57,7 @@
   color: white;
 }
 .fx-cine button:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .fx-cine svg {
   flex: none;
@@ -230,38 +230,112 @@
     0 22px 48px #0008,
     0 0 0 1px #ffffff40;
   transition:
-    filter 0.25s,
-    scale 0.25s;
-  background: #322b42;
+    transform 0.62s cubic-bezier(0.2, 0.8, 0.18, 1),
+    opacity 0.36s;
+  background: #25242c;
 }
 .fx-cine .film img,
+.fx-cine .film video,
 .fx-cine .cover img {
   width: 100%;
   height: 100%;
 }
+.fx-cine .film video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.fx-cine .film video[data-ready] {
+  opacity: 1;
+}
 .fx-cine .film.f1 {
   z-index: 2;
-  animation: fxFade 0.35s ease;
 }
 .fx-cine .film.f1 img {
   object-fit: contain;
 }
-.fx-cine .f0,
-.fx-cine .f2 {
-  height: 82%;
-  top: 10%;
-  filter: brightness(0.79);
-  border-radius: 17px;
+.fx-cine .film.f0,
+.fx-cine .film.f2 {
+  opacity: 0.83;
 }
-.fx-cine .f0 {
-  transform: translateX(-138%) rotate(-11deg);
+.fx-cine .film.f0 {
+  transform: translate(-122%, 1%) rotate(-11deg) scale(0.82);
 }
-.fx-cine .f2 {
-  transform: translateX(38%) rotate(11deg);
+.fx-cine .film.f2 {
+  transform: translate(22%, 1%) rotate(11deg) scale(0.82);
 }
-.fx-cine .f0:hover,
-.fx-cine .f2:hover {
-  filter: brightness(1);
+.fx-cine .film:hover {
+  opacity: 1;
+}
+.fx-cine .film:active {
+  scale: 0.985;
+}
+.fx-cine .film.f1:active {
+  transform: translateX(-50%);
+}
+.fx-cine .reel-controls .pause {
+  background: #ffffff10;
+  border: 1px solid #ffffff25;
+}
+.fx-cine .reel-controls {
+  min-height: 44px;
+  max-width: 100%;
+  gap: clamp(1px, 1vw, 9px);
+}
+.fx-cine .reel-controls .dots {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.fx-cine .reel-controls > button {
+  flex-shrink: 0;
+}
+.fx-cine .dots button:after {
+  transition: transform 0.25s;
+}
+.fx-cine .dots button.on:after {
+  transform: scaleX(2.3);
+  width: 6px;
+}
+@keyframes fxArrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes fxDraw {
+  from {
+    transform: translateX(-50%) rotate(0deg) scale(0.74);
+    opacity: 0;
+  }
+}
+@keyframes fxDrift {
+  to {
+    transform: scale(1.055);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-cine .film {
+    animation: fxDraw 0.68s cubic-bezier(0.2, 0.8, 0.18, 1) backwards;
+  }
+  .fx-cine #reel .film img {
+    animation: fxDrift 6s ease-in-out alternate infinite paused;
+  }
+  .fx-cine #reel[data-playing="true"] .film img {
+    animation-play-state: running;
+  }
+  .fx-cine #reel[data-playing="true"] .film:has(video[data-ready]) img {
+    animation: none;
+  }
+  .fx-cine .filmname,
+  .fx-cine .grid article,
+  .fx-cine dialog[open] {
+    animation: fxArrive 0.32s ease-out both;
+  }
+  .fx-cine .grid article:nth-child(even) {
+    animation-delay: 45ms;
+  }
 }
 .fx-cine .f1:after {
   content: "";
@@ -342,7 +416,7 @@
 }
 .fx-cine .dots .on:after {
   background: var(--lime);
-  width: 17px;
+  width: 6px;
 }
 .fx-cine .examples {
   padding: 50px 0 66px;
@@ -622,24 +696,6 @@
     scroll-behavior: auto !important;
   }
 }
-.fx-cine .film:active {
-  scale: 0.995;
-}
-.fx-cine .film.f1:active {
-  transform: translateX(-50%);
-}
-.fx-cine .film.f0:active {
-  transform: translateX(-138%) rotate(-11deg);
-}
-.fx-cine .film.f2:active {
-  transform: translateX(38%) rotate(11deg);
-}
-@media (min-width: 1180px) {
-}
-@media (max-width: 1170px) {
-}
-@media (max-width: 760px) {
-}
 @media (max-width: 354px) {
   .fx-cine .chips {
     gap: 2px;
@@ -680,7 +736,7 @@
   width: clamp(17px, 5.5vw, 28px);
 }
 .fx-cine .grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
 }
 .fx-cine .grid article {
   max-width: 345px;
@@ -746,9 +802,64 @@ body:has(.fx-cine dialog[open]) {
     width: 16px;
   }
 }
-@media(max-width:1000px){
-  .fx-cine .actions a,.fx-cine .actions .primary{padding:0 10px;min-height:48px;font-size:13px;gap:6px}
+@media (max-width: 1000px) {
+  .fx-cine .actions a,
+  .fx-cine .actions .primary {
+    padding: 0 10px;
+    min-height: 48px;
+    font-size: 13px;
+    gap: 6px;
+  }
 }
-@media(max-width:360px){
-  .fx-cine .actions a,.fx-cine .actions .primary{font-size:12px;padding:0 9px}
+@media (max-width: 360px) {
+  .fx-cine .actions a,
+  .fx-cine .actions .primary {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1160px) {
+  .fx-cine .grid:has(article:nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .fx-cine .examples .grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 5px var(--gut) 18px;
+    margin-inline: calc(-1 * var(--gut));
+    scroll-padding-inline: var(--gut);
+    scrollbar-width: thin;
+    scrollbar-color: #8a67ef #29292e;
+  }
+  .fx-cine .grid article {
+    flex: 0 0 min(55vw, 238px);
+    scroll-snap-align: start;
+  }
+  .fx-cine .examples {
+    padding-block: 36px 28px;
+  }
+  .fx-cine .section-top {
+    margin-bottom: 14px;
+  }
+}
+.fx-cine .examples .grid .card:hover img {
+  transform: scale(1.035);
+}
+
+.fx-cine .reel-controls .dots button {
+  width: clamp(24px, 7vw, 32px);
+}
+@media (max-width: 470px) {
+  .fx-cine .reel-controls[data-many="true"] .dots {
+    display: grid;
+    grid-template-columns: repeat(5, 26px);
+  }
+  .fx-cine .reel-controls[data-many="true"] .dots button {
+    min-height: 28px;
+    width: 26px;
+  }
 }

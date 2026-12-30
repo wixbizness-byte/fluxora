@@ -24,7 +24,7 @@
   text-transform: uppercase;
 }
 
-.card h1 {
+.card h2 {
   margin: 0 0 12px;
   color: var(--fluxora-color-text);
   font-family: var(--font-inter), Inter, Arial, sans-serif;
@@ -106,3 +106,13 @@
   }
 
 }
+
+.shell{min-height:0;padding:18px 5vw 64px;--fluxora-color-surface:#242429;--fluxora-color-text:#f8f8fc;--fluxora-color-text-secondary:#c8c6d0;--fluxora-color-text-muted:#c3b7df;--fluxora-color-border:#44434c}
+.shell .card{background:#222227;box-shadow:none;text-align:left}
+.card h2{font-weight:650;font-size:clamp(24px,3vw,32px)}
+.card .primary{background:#b9f500;color:#18181c;box-shadow:none}
+.card .primary:hover{background:#cdff40}
+.card .secondary{background:transparent}
+.card .actions>*{min-height:48px}
+.card .kicker{color:#ccbaff}
+@media(min-width:960px){.shell{padding:48px 0}.shell .card{width:min(480px,100%)}}

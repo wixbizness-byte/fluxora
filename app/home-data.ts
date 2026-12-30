@@ -70,8 +70,8 @@ const fallbackTools: HomeToolPreview[] = [
 const fallbackFaqs: HomeFaq[] = [
   { id:"faq-1", question:"What is Fluxora mainly for?", answer:"Fluxora is mainly a creator-tool platform. Start with the tools, then use prompts, learning resources, and community support when they help you get a better result.", sort_order:1, is_active:true },
   { id:"faq-2", question:"Are prompts the main product?", answer:"No. Prompts support the experience, but Fluxora Tools are the main offer.", sort_order:2, is_active:true },
-  { id:"faq-3", question:"Can I preview what Fluxora can make?", answer:"Yes. The moving image rows on the homepage show visual examples, and each image can be opened for a larger preview.", sort_order:3, is_active:true },
-  { id:"faq-4", question:"Where should a new user start?", answer:"Start with Explore Tools if you already know what you want to make. Use the homepage destination cards when you want to jump somewhere specific.", sort_order:4, is_active:true },
+  { id:"faq-3", question:"Can I preview what Fluxora can make?", answer:"Yes. Tap a campaign to watch the full video or open a photo in the prompt gallery to see it up close.", sort_order:3, is_active:true },
+  { id:"faq-4", question:"Where should a new user start?", answer:"Choose Browse tools if you know what you need, or Help me choose for a recommendation.", sort_order:4, is_active:true },
   { id:"faq-5", question:"Do I need to learn every part of Fluxora first?", answer:"No. Fluxora is designed so you can start from the outcome you want and use only the parts that are useful for that task.", sort_order:5, is_active:true },
 ];
 

@@ -102,3 +102,5 @@
   .signOutButton, .accountActions a, .destinationGrid a { transition: none; }
   .avatarSkeleton, .lineWide, .lineShort, .summarySkeleton, .metricLoading > span, .metricLoading > strong, .metricLoading > small { animation: none; }
 }
+.accountHero{box-shadow:none;background:#f7f6fb;border:0}
+.accountHero .signOutButton{min-height:44px}

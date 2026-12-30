@@ -93,3 +93,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tab { transition: none; }
 }
+.shell .navWrap{top:8px;background:#222227;box-shadow:none;border-color:#47454e;backdrop-filter:none}
+.shell .tab{color:#d9d7e4;min-height:44px}
+.shell .tab:hover:not(.active){background:#37333f;color:#fff}
+.shell .tab.active{background:#723bfa;color:white}
+.shell .panel{border-radius:16px;background:#f7f7fa;color:#18181c;margin-top:18px;padding:clamp(12px,2.6vw,32px)}

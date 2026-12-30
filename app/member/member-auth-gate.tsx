@@ -130,10 +130,10 @@ export default function MemberAuthGate({ children }: { children: ReactNode }) {
 
   if (state === "loading") {
     return (
-      <section className={styles.shell}>
+      <section className={styles.shell} aria-label="Account access">
         <section className={styles.card} aria-live="polite">
-          <p className={styles.kicker}>Fluxora member</p>
-          <h1>Checking your session…</h1>
+
+          <h2>Checking your session…</h2>
           <p>Verifying your Google account.</p>
         </section>
       </section>
@@ -142,11 +142,11 @@ export default function MemberAuthGate({ children }: { children: ReactNode }) {
 
   if (state === "signed-out") {
     return (
-      <section className={styles.shell}>
+      <section className={styles.shell} aria-label="Account access">
         <section className={styles.card}>
-          <p className={styles.kicker}>Fluxora member</p>
-          <h1>Sign in to continue.</h1>
-          <p>Your session is missing or has expired. Sign in again and Fluxora will return you to this member section.</p>
+
+          <h2>Sign in to continue.</h2>
+          <p>Use the Google account linked to your Fluxora membership.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href={loginUrl}>Continue with Google</a>
             <a className={styles.secondary} href="/">Back to Fluxora</a>
@@ -157,10 +157,10 @@ export default function MemberAuthGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <section className={styles.shell}>
+    <section className={styles.shell} aria-label="Account access">
       <section className={styles.card}>
         <p className={styles.kicker}>Connection problem</p>
-        <h1>Couldn’t open the member hub.</h1>
+        <h2>Couldn’t open the member hub.</h2>
         <p>{message || "Fluxora could not verify your session right now."}</p>
         <div className={styles.actions}>
           <button className={styles.retry} type="button" onClick={() => void check()}>Try again</button>

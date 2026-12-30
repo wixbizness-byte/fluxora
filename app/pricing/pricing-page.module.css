@@ -2,20 +2,20 @@
   --fluxora-color-brand: #b5a3ff;
   --fluxora-color-brand-hover: #d0c3ff;
   --fluxora-color-brand-soft: #241e39;
-  --fluxora-color-canvas: #090c12;
-  --fluxora-color-surface: #121722;
-  --fluxora-color-surface-muted: #1b2230;
+  --fluxora-color-canvas: #18181c;
+  --fluxora-color-surface: #222227;
+  --fluxora-color-surface-muted: #292930;
   --fluxora-color-text: #f3f5fb;
   --fluxora-color-text-secondary: #c9cfdb;
   --fluxora-color-text-muted: #95a0b4;
-  --fluxora-color-border: #2a3243;
+  --fluxora-color-border: #42424a;
   --fluxora-color-border-strong: #3a4560;
   --fluxora-shadow-sm: 0 2px 6px rgba(0,0,0,.2), 0 6px 16px rgba(0,0,0,.14);
   --fluxora-shadow-md: 0 8px 28px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.2);
   --fluxora-shadow-lg: 0 18px 48px rgba(0,0,0,.44), 0 8px 20px rgba(0,0,0,.26);
-  --pricing-gold: #ffcc57;
-  --pricing-gold-soft: rgba(255, 204, 87, .13);
-  --pricing-gold-line: rgba(255, 204, 87, .38);
+  --pricing-highlight: #b9f500;
+  --pricing-highlight-soft: rgba(148, 107, 255, .13);
+  --pricing-highlight-line: rgba(148, 107, 255, .38);
   min-height: 100vh;
   position: relative;
   isolation: isolate;
@@ -24,34 +24,9 @@
   color-scheme: dark;
   background:
     radial-gradient(circle at 50% 0%, rgba(118,92,221,.12), transparent 34rem),
-    radial-gradient(circle at 78% 38%, rgba(255,204,87,.055), transparent 30rem),
-    linear-gradient(180deg, #0b0e17 0%, #090c12 58%, #0c0f17 100%);
+    radial-gradient(circle at 78% 38%, rgba(148, 107, 255,.055), transparent 30rem),
+    linear-gradient(180deg, #0b0e17 0%, #18181c 58%, #0c0f17 100%);
   font-family: var(--font-inter), Inter, Arial, sans-serif;
-}
-
-.pricingPage::before {
-  position: fixed;
-  z-index: -2;
-  inset: 64px 0 0;
-  pointer-events: none;
-  opacity: .48;
-  background-image: radial-gradient(circle, rgba(255,204,87,.48) 1px, transparent 1.35px);
-  background-size: 22px 22px;
-  transform: perspective(700px) rotateX(62deg) scale(1.45) translateY(18%);
-  transform-origin: center bottom;
-  -webkit-mask-image: linear-gradient(180deg, transparent 3%, rgba(0,0,0,.22) 18%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 3%, rgba(0,0,0,.22) 18%, #000 72%, transparent 100%);
-  content: "";
-}
-
-.pricingPage::after {
-  position: fixed;
-  z-index: -1;
-  inset: 64px 0 auto;
-  height: 520px;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 24%, rgba(255,204,87,.095), transparent 40%);
-  content: "";
 }
 
 .pricingPage :global(footer) { position: relative; z-index: 1; }
@@ -75,7 +50,7 @@
 
 .eyebrow {
   margin: 0 0 12px;
-  color: var(--pricing-gold);
+  color: var(--pricing-highlight);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .14em;
@@ -152,9 +127,9 @@
 }
 
 .paymentSegmentActive {
-  border-color: rgba(255,204,87,.42);
-  color: #ffe0a0;
-  background: linear-gradient(145deg, rgba(255,204,87,.22), rgba(255,204,87,.08));
+  border-color: rgba(148, 107, 255,.42);
+  color: #d3c5ff;
+  background: linear-gradient(145deg, rgba(148, 107, 255,.22), rgba(148, 107, 255,.08));
 }
 
 .paymentSegment input,
@@ -216,11 +191,11 @@
 }
 
 .creatorPlan {
-  border-color: rgba(224, 164, 42, .66);
+  border-color: rgba(148, 107, 255, .66);
   background:
-    radial-gradient(circle at 82% 4%, rgba(255, 204, 87, .11), transparent 37%),
+    radial-gradient(circle at 82% 4%, rgba(148, 107, 255, .11), transparent 37%),
     linear-gradient(145deg, rgba(30, 30, 28, .97), rgba(18, 21, 28, .97) 58%);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 204, 87, .06);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(148, 107, 255, .06);
 }
 
 .planHead {
@@ -251,9 +226,9 @@
 }
 
 .creatorPlan .planBadge {
-  border-color: rgba(255, 204, 87, .5);
-  color: #ffe09a;
-  background: rgba(255, 204, 87, .14);
+  border-color: rgba(148, 107, 255, .5);
+  color: #d3c5ff;
+  background: rgba(148, 107, 255, .14);
 }
 
 .planDescription {
@@ -333,9 +308,9 @@
 }
 
 .paymentSchedule li:first-child::before {
-  border-color: #ffcc57;
-  background: #ffcc57;
-  box-shadow: 0 0 0 4px rgba(255,204,87,.16);
+  border-color: #b9f500;
+  background: #b9f500;
+  box-shadow: 0 0 0 4px rgba(148, 107, 255,.16);
 }
 
 .paymentSchedule li:not(:last-child)::after {
@@ -345,7 +320,7 @@
   right: 4px;
   height: 2px;
   border-radius: 2px;
-  background: #2a3243;
+  background: #42424a;
   content: "";
 }
 
@@ -363,7 +338,7 @@
   font-size: 13px;
 }
 
-.paymentSchedule li:first-child span { color: #ffe0a0; }
+.paymentSchedule li:first-child span { color: #d3c5ff; }
 
 .planFine {
   margin: 12px 0 0;
@@ -385,7 +360,7 @@
 .creatorLead > span {
   width: 18px;
   flex: 0 0 18px;
-  color: #ffcc57;
+  color: #b9f500;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -422,15 +397,15 @@
   stroke-width: 2.2;
 }
 
-.creatorPlan .featureList svg { color: #ffcc57; }
+.creatorPlan .featureList svg { color: #b9f500; }
 
 .creatorOnlyPill {
   flex: 0 0 auto;
   margin-left: -3px;
   padding: 3px 7px;
   border-radius: 999px;
-  color: #ffe09a;
-  background: rgba(255, 204, 87, .13);
+  color: #d3c5ff;
+  background: rgba(148, 107, 255, .13);
   font-size: 9px;
   font-style: normal;
   font-weight: 800;
@@ -480,15 +455,15 @@
 
 .creatorButton {
   width: 100%;
-  border-color: #ffd978;
+  border-color: #b9f500;
   color: #1b1405;
-  background: linear-gradient(100deg, #ffd775, #f8bb3f);
-  box-shadow: 0 12px 28px rgba(255, 204, 87, .18);
+  background: #b9f500;
+  box-shadow: 0 12px 28px rgba(148, 107, 255, .18);
 }
 
 .creatorButton:hover { filter: brightness(1.05); }
 .secondaryButton {
-  border-color: #2a3243;
+  border-color: #42424a;
   color: #edf1f8;
   background: rgba(20, 26, 38, .92);
   cursor: pointer;
@@ -497,7 +472,7 @@
 .secondaryButton:hover { filter: brightness(1.08); }
 .disabledButton {
   width: 100%;
-  border-color: #2a3243;
+  border-color: #42424a;
   color: var(--fluxora-color-text-muted);
   background: rgba(20, 26, 38, .7);
 }
@@ -579,7 +554,7 @@
 }
 
 .toolStripInfo small b {
-  color: #ffe0a0;
+  color: #d3c5ff;
   font-weight: 600;
 }
 
@@ -684,7 +659,7 @@
 .installmentTerms svg {
   flex: 0 0 auto;
   margin-top: 2px;
-  color: #ffcc57;
+  color: #b9f500;
 }
 
 .installmentTerms b {
@@ -699,10 +674,10 @@
   gap: 12px;
   margin: 10px auto 0;
   padding: 14px 16px;
-  border: 1px solid rgba(255, 204, 87, .38);
+  border: 1px solid rgba(148, 107, 255, .38);
   border-radius: 14px;
   color: #eadfbe;
-  background: rgba(255, 204, 87, .085);
+  background: rgba(148, 107, 255, .085);
   font-size: 14px;
   line-height: 1.55;
   backdrop-filter: blur(10px);
@@ -711,11 +686,11 @@
 .installmentRestriction svg {
   flex: 0 0 auto;
   margin-top: 2px;
-  color: #ffcc57;
+  color: #b9f500;
 }
 
 .installmentRestriction b {
-  color: #ffe0a0;
+  color: #d3c5ff;
   font-weight: 700;
 }
 
@@ -749,7 +724,7 @@
 }
 
 .resourceTab:hover { color: #fff; }
-.resourceTabActive { border-color: var(--pricing-gold-line); color: #ffe0a0; background: var(--pricing-gold-soft); }
+.resourceTabActive { border-color: var(--pricing-highlight-line); color: #d3c5ff; background: var(--pricing-highlight-soft); }
 
 .resourcePanel {
   margin-top: 16px;
@@ -777,17 +752,17 @@
   gap: 5px;
   min-height: 30px;
   padding: 6px 10px;
-  border: 1px solid rgba(255,204,87,.22);
+  border: 1px solid rgba(148, 107, 255,.22);
   border-radius: 999px;
   color: #d7deea;
-  background: rgba(255,204,87,.075);
+  background: rgba(148, 107, 255,.075);
   font-size: 12px;
   font-weight: 650;
   line-height: 1;
   white-space: nowrap;
 }
 .countList b {
-  color: #ffcc57;
+  color: #b9f500;
   font-size: 12px;
   font-weight: 800;
 }
@@ -795,7 +770,7 @@
 .resourceGroup { display: grid; gap: 15px; }
 .resourceHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .resourceHeading h3 { margin: 0; font: 750 18px/1.2 var(--font-inter), Inter, Arial, sans-serif; letter-spacing: -.02em; }
-.resourceHeading > span { display: grid; place-items: center; min-width: 28px; height: 28px; padding-inline: 7px; border-radius: 999px; color: #ffe0a0; background: var(--pricing-gold-soft); font-size: 11px; font-weight: 750; }
+.resourceHeading > span { display: grid; place-items: center; min-width: 28px; height: 28px; padding-inline: 7px; border-radius: 999px; color: #d3c5ff; background: var(--pricing-highlight-soft); font-size: 11px; font-weight: 750; }
 .resourceGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
 .resourceCard {
@@ -819,7 +794,7 @@
 .resourceImage { width: 100%; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; color: var(--fluxora-color-brand); background: #171d29; }
 .resourceImage img,
 .modalImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.resourceType { margin: 14px 15px 0; color: var(--pricing-gold); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.resourceType { margin: 14px 15px 0; color: var(--pricing-highlight); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .resourceCard strong { margin: 7px 15px 0; color: var(--fluxora-color-text); font-size: 15px; line-height: 1.28; }
 .resourceCard small { margin: 7px 15px 0; color: var(--fluxora-color-text-secondary); font-size: 12px; line-height: 1.5; }
 .resourceCard em { display: inline-flex; align-items: center; gap: 5px; margin: auto 15px 0; padding-top: 13px; color: var(--fluxora-color-brand); font-size: 11px; font-style: normal; font-weight: 750; }
@@ -846,7 +821,7 @@
   overflow: auto;
   border: 1px solid rgba(148,163,184,.28);
   border-radius: 22px;
-  background: #121722;
+  background: #222227;
   box-shadow: 0 26px 80px rgba(0,0,0,.52);
 }
 .modalClose { position: absolute; z-index: 2; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--fluxora-color-border); border-radius: 10px; color: var(--fluxora-color-text); background: rgba(24,30,43,.94); cursor: pointer; backdrop-filter: blur(8px); }
@@ -863,7 +838,7 @@
   border-bottom: 1px solid rgba(148,163,184,.16);
 }
 .modalBody { display: flex; flex-direction: column; align-items: stretch; padding: 22px 22px 24px; }
-.modalBody > span { color: var(--pricing-gold); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.modalBody > span { color: var(--pricing-highlight); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .modalBody h2 { margin: 9px 0 0; font: 750 clamp(24px, 4vw, 30px)/1.1 var(--font-inter), Inter, Arial, sans-serif; letter-spacing: -.035em; }
 .modalBody > p { margin: 10px 0 20px; color: var(--fluxora-color-text-secondary); font-size: 14px; line-height: 1.6; }
 .modalBody .primaryButton { width: 100%; }
@@ -927,3 +902,36 @@
   .resourceCard:hover { transform: none; }
   .pricingPage::before { transform: none; opacity: .2; }
 }
+
+.pricingPage .main{padding:clamp(36px,5vw,80px) 0 64px}
+.pricingPage .intro{margin-bottom:28px}
+.pricingPage .intro h1{max-width:none;font-size:clamp(34px,5.4vw,66px);text-shadow:none}
+.intro h1+p{max-width:520px;margin:16px auto;color:#c6c5ce;line-height:1.55;font-size:16px}
+.intro .paymentChoice{margin-top:24px;min-width:0}
+.pricingPage .paymentSegments{padding:4px;background:#232329;border:1px solid #44434b;box-shadow:none;backdrop-filter:none}
+.pricingPage .paymentSegmentActive{color:white;background:#723bfa;border-color:#926cfb}
+.pricingPage .paymentSegmentActive small{color:#f6f2ff}
+.pricingPage .paymentSegment small{color:#bebec9}
+.pricingPage .planCard,.pricingPage .toolStrip,.pricingPage .resourcePanel{border:1px solid #404048;background:#222227;box-shadow:none;backdrop-filter:none}
+.pricingPage .creatorPlan{border-color:#9c7aff;background:#262134}
+.pricingPage .creatorButton{color:#18181c;background:#b9f500;box-shadow:none}
+.pricingPage .premiumButton,.pricingPage .toolButton{background:#723bfa;color:#fff;border-color:#8863ff;box-shadow:none}
+.pricingPage .resourceTabActive{background:#723bfa;color:white;border-color:#8863ff}
+.pricingPage .resourceTab,.pricingPage .resourceTabActive{min-height:44px}
+.pricingPage .resourceCard,.pricingPage .modal{background:#242429}
+.pricingPage .resourceCard img{object-fit:cover}
+@keyframes change{from{opacity:.5;transform:translateY(6px)}}
+@media(prefers-reduced-motion:no-preference){
+ .pricingPage .priceBlock{animation:change .24s ease-out}
+ .pricingPage .paymentSegment,.pricingPage .paymentSegmentActive{transition:background-color .18s,color .18s}
+}
+@media(max-width:550px){
+.intro h1+p{font-size:15px}
+.pricingPage .paymentSegment,.pricingPage .paymentSegmentActive{min-width:0}
+.pricingPage .paymentSegment>span,.pricingPage .paymentSegmentActive>span{padding:10px 3px;font-size:14px}
+.pricingPage .paymentSegment small,.pricingPage .paymentSegmentActive small{font-size:11px}
+.pricingPage .paymentSegments{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pricingPage .resourcePanel{padding:14px}
+}
+
+.pricingPage:global(.fx-studio.fluxora-theme){--fluxora-color-brand:#c4afff;--fluxora-color-brand-soft:#372a57;--fluxora-color-brand-hover:#e0d5ff;background:#18181c}

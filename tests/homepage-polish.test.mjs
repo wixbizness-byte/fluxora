@@ -8,8 +8,8 @@ test("homepage removes hero chips and keeps sans-serif typography", () => {
   const page = read("app/page.tsx");
   const css = read("app/home.module.css");
   assert.equal(page.includes("heroChips"), false, "hero chips should be removed");
-  assert.match(css, /\.destinationCard h2[^}]*var\(--font-inter\)/s);
-  assert.match(css, /\.toolPreviewBody h2[^}]*var\(--font-inter\)/s);
+  assert.match(css, /\.destinationCard h3[^}]*var\(--font-inter\)/s);
+  assert.match(css, /\.toolPreviewBody h3[^}]*var\(--font-inter\)/s);
   assert.match(css, /\.previewMeta h2[^}]*var\(--font-inter\)/s);
 });
 
@@ -22,7 +22,7 @@ test("homepage search UI is removed", () => {
 
 test("cinematic home offers the quiz and direct directory before the carousel", () => {
   const page = read("app/cinematic.tsx");
-  const actions = page.slice(page.indexOf("data-hero-actions"), page.indexOf('id="reel"'));
+  const actions = page.slice(page.indexOf("data-hero-actions"), page.indexOf("<Reel "));
   assert.match(actions, /href="\/start\?quiz=1"[^>]*>\s*Help me choose/);
   assert.match(actions, /href="\/tools"[^>]*>[\s\S]*Browse tools/);
   assert.equal(actions.match(/<a /g)?.length, 2);
@@ -31,7 +31,7 @@ test("cinematic home offers the quiz and direct directory before the carousel", 
   assert.match(read("app/start/start-guide.tsx"), /get\("quiz"\)===?"1"/);
 });
 
-test("only a selected campaign mounts a video and its configurable destination", () => {
+test("selected campaigns open full media and previews use the light clips", () => {
   const page = read("app/cinematic.tsx");
   assert.match(page, /selected && \(\s*<CampaignDialog/);
   assert.match(page, /href=\{item.destination\}/);
@@ -51,4 +51,29 @@ test("featured preview cards support direct image upload too", () => {
   assert.match(admin, /async function uploadToolImage/);
   assert.match(admin, /uploadToolImage\(row, file\)/);
   assert.match(admin, /Uploading featured preview image/);
+});
+
+test("the homepage limits automatic video to compact, silent-ready center previews", () => {
+  const source = read("app/cinematic.tsx");
+  assert.match(source, /!offset\s*&&\s*showClip\s*&&\s*clip/);
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /saveData/);
+  assert.match(source, /document.hidden/);
+  assert.match(source, /Pause previews/);
+  assert.match(source, /player\.pause\(\)/);
+  const dir = new URL("../public/showcase/mini/", import.meta.url);
+  const files = fs.readdirSync(dir);
+  assert.equal(files.filter(f => f.endsWith(".mp4")).length, 4);
+  for (const name of files) {
+    const bytes = fs.statSync(new URL(name, dir)).size;
+    assert.ok(bytes > 0 && bytes <= 100 * 1024, name);
+  }
+});
+
+test("the gallery mounts one collection at a time and keeps keyboard navigation", () => {
+  const gallery = read("app/home-output-gallery.tsx");
+  assert.match(gallery, /groups\[group\]\.map/);
+  assert.match(gallery, /aria-label="Previous collection"/);
+  assert.match(gallery, /aria-label="Next collection"/);
+  assert.match(gallery, /dialog\.showModal\(\)/);
 });

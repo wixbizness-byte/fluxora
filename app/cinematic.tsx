@@ -7,10 +7,11 @@ import {
   LayoutGrid,
   Maximize2,
   Play,
+  Pause,
   Video,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Example } from "./showcase";
 import "./cinematic.css";
 
@@ -72,20 +73,240 @@ function Poster({ item, hero = false }: { item: Example; hero?: boolean }) {
       alt=""
       loading={hero ? "eager" : "lazy"}
       decoding="async"
-      src={item.poster}
-      onError={() => setBroken(true)}
+      src={
+        posters[item.poster]
+          ? "/showcase/mini/" + posters[item.poster] + ".webp"
+          : item.poster
+      }
+      onError={(e) => {
+        if (e.currentTarget.getAttribute("src") !== item.poster)
+          e.currentTarget.src = item.poster;
+        else setBroken(true);
+      }}
     />
   );
 }
-export default function Cinematic({ items }: { items: Example[] }) {
+const posters: Record<string, string> = {
+  "/showcase/4.jpg": "4",
+  "/showcase/flat.webp": "flat",
+  "/showcase/fruit.jpg": "fruit",
+  "/showcase/pair.jpg": "pair",
+  "/showcase/splash.jpg": "splash",
+};
+const clips: Record<string, string> = {
+  "/showcase/shoes.mp4": "shoes",
+  "/showcase/citrus.mp4": "citrus",
+  "/showcase/beauty.mp4": "beauty",
+  "/showcase/red.mp4": "red",
+};
+
+function Reel({
+  items,
+  select,
+  modal,
+}: {
+  items: Example[];
+  select: (item: Example) => void;
+  modal: boolean;
+}) {
   const [index, setIndex] = useState(0);
-  const [category, filter] = useState("All");
-  const [selected, select] = useState<Example | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [limited, setLimited] = useState(true);
+  const [hover, setHover] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const touch = useRef([0, 0]);
   const count = items.length;
+  const active = visible && !modal && !paused && !limited;
+  // Keep a paused frame in place. Never start a full campaign in the carousel.
+  const showClip = visible && !modal && !limited;
+  useEffect(() => {
+    const player = video.current;
+    if (!player) return;
+    if (!active) player.pause();
+    else
+      void player.play().catch(() => {
+        /* The poster stays visible if autoplay is blocked. */
+      });
+  }, [active, index, showClip]);
+  const rotate = active && !hover && !focused && count > 1;
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (
+      navigator as Navigator & {
+        connection?: EventTarget & {
+          saveData?: boolean;
+          effectiveType?: string;
+        };
+      }
+    ).connection;
+    const update = () =>
+      setLimited(
+        motion.matches ||
+          !!connection?.saveData ||
+          /2g/.test(connection?.effectiveType || ""),
+      );
+    let inView = true;
+    const watch = () => setVisible(inView && !document.hidden);
+    const observer =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = entry.intersectionRatio >= 0.25;
+              watch();
+            },
+            { threshold: [0, 0.25] },
+          )
+        : null;
+    if (root.current) observer?.observe(root.current);
+    if (!observer) watch();
+    update();
+    motion.addEventListener("change", update);
+    connection?.addEventListener("change", update);
+    document.addEventListener("visibilitychange", watch);
+    return () => {
+      observer?.disconnect();
+      motion.removeEventListener("change", update);
+      connection?.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", watch);
+    };
+  }, []);
+  useEffect(() => {
+    if (!rotate) return;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % count), 5400);
+    return () => clearTimeout(timer);
+  }, [index, rotate, count]);
   function move(by: number) {
-    setIndex((old) => (old + by + count) % count);
+    setIndex((i) => (i + by + count) % count);
   }
+  const offsets = count === 1 ? [0] : count === 2 ? [1, 0] : [-1, 1, 0];
+  return (
+    <section
+      id="reel"
+      ref={root}
+      aria-label="Featured work"
+      aria-roledescription="carousel"
+      data-playing={active}
+      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
+      <div
+        className="fan"
+        onPointerEnter={(e) => setHover(e.pointerType === "mouse")}
+        onPointerLeave={() => setHover(false)}
+        onTouchStart={(e) => {
+          touch.current = [e.touches[0].clientX, e.touches[0].clientY];
+        }}
+        onTouchEnd={(e) => {
+          const dx = e.changedTouches[0].clientX - touch.current[0],
+            dy = e.changedTouches[0].clientY - touch.current[1];
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
+            move(dx < 0 ? 1 : -1);
+        }}
+      >
+        {offsets.map((offset) => {
+          const key = (index + offset + count) % count,
+            item = items[key],
+            clip = clips[item.video];
+          return (
+            <button
+              className={"film f" + (offset + 1)}
+              key={key}
+              onClick={() => (offset ? move(offset) : select(item))}
+              aria-label={
+                (offset ? "Feature " : item.video ? "Play " : "View ") +
+                item.title
+              }
+            >
+              <Poster item={item} hero />
+              {!offset && showClip && clip && (
+                <video
+                  ref={video}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  muted
+                  playsInline
+                  preload="none"
+                  loop
+                  disablePictureInPicture
+                  src={"/showcase/mini/" + clip + ".mp4"}
+                  onPlaying={(e) => (e.currentTarget.dataset.ready = "true")}
+                  onError={(e) => e.currentTarget.removeAttribute("data-ready")}
+                />
+              )}
+              {!offset && (
+                <>
+                  <span className="media-tag">
+                    {item.video ? (
+                      <>
+                        <Video size={15} />
+                        Video
+                      </>
+                    ) : (
+                      <>
+                        <Photo size={15} />
+                        Photo
+                      </>
+                    )}
+                  </span>
+                  <span className="filmname">
+                    <span>{item.title}</span>
+                    <i>
+                      {item.video ? (
+                        <Play fill="currentColor" size={17} />
+                      ) : (
+                        <Maximize2 size={17} />
+                      )}
+                    </i>
+                  </span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="reel-controls" data-many={count > 6}>
+        {count > 1 && (
+          <>
+            <button aria-label="Previous example" onClick={() => move(-1)}>
+              <ArrowLeft size={18} />
+            </button>
+            <div className="dots">
+              {items.map((item, i) => (
+                <button
+                  key={i}
+                  aria-label={"Show " + item.title}
+                  aria-pressed={index === i}
+                  className={index === i ? "on" : ""}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+            <button aria-label="Next example" onClick={() => move(1)}>
+              <ArrowRight size={18} />
+            </button>
+          </>
+        )}
+        {!limited && (
+          <button
+            className="pause"
+            aria-label={paused ? "Resume previews" : "Pause previews"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+export default function Cinematic({ items }: { items: Example[] }) {
+  const [category, filter] = useState("All");
+  const [selected, select] = useState<Example | null>(null);
   const categories = [
     "All",
     ...new Set(items.map((x) => x.category).filter((x) => x !== "All")),
@@ -142,88 +363,10 @@ export default function Cinematic({ items }: { items: Example[] }) {
               </a>
             </div>
           </div>
-          <section id="reel" aria-label="Featured work">
-            <div
-              className="fan"
-              onTouchStart={(e) => {
-                touch.current = [e.touches[0].clientX, e.touches[0].clientY];
-              }}
-              onTouchEnd={(e) => {
-                const dx = e.changedTouches[0].clientX - touch.current[0],
-                  dy = e.changedTouches[0].clientY - touch.current[1];
-                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
-                  move(dx < 0 ? 1 : -1);
-              }}
-            >
-              {(count === 1 ? [0] : count === 2 ? [1, 0] : [-1, 1, 0]).map(
-                (offset) => {
-                  const item = items[(index + offset + count) % count];
-                  return (
-                    <button
-                      className={"film f" + (offset + 1)}
-                      key={offset}
-                      onClick={() => (offset ? move(offset) : select(item))}
-                      aria-label={
-                        (offset ? "Feature " : item.video ? "Play " : "View ") +
-                        item.title
-                      }
-                    >
-                      <Poster item={item} hero key={item.poster} />
-                      {!offset && (
-                        <>
-                          <span className="media-tag">
-                            {item.video ? (
-                              <>
-                                <Video size={15} /> Video
-                              </>
-                            ) : (
-                              <>
-                                <Photo size={15} /> Photo
-                              </>
-                            )}
-                          </span>
-                          <span className="filmname" aria-live="polite">
-                            <span>{item.title}</span>
-                            <i>
-                              {item.video ? (
-                                <Play fill="currentColor" size={17} />
-                              ) : (
-                                <Maximize2 size={17} />
-                              )}
-                            </i>
-                          </span>
-                        </>
-                      )}
-                    </button>
-                  );
-                },
-              )}
-            </div>
-            {count > 1 && (
-              <div className="reel-controls">
-                <button aria-label="Previous example" onClick={() => move(-1)}>
-                  <ArrowLeft size={18} />
-                </button>
-                <div className="dots">
-                  {items.map((item, i) => (
-                    <button
-                      key={i}
-                      aria-label={"Show " + item.title}
-                      aria-pressed={index === i}
-                      className={index === i ? "on" : ""}
-                      onClick={() => setIndex(i)}
-                    />
-                  ))}
-                </div>
-                <button aria-label="Next example" onClick={() => move(1)}>
-                  <ArrowRight size={18} />
-                </button>
-              </div>
-            )}
-          </section>
+          <Reel items={items} select={select} modal={!!selected} />
         </div>
       </section>
-      <section className="wrap examples">
+      <section className="wrap examples" aria-label="Made with Fluxora">
         <div className="section-top">
           <h2>Made with Fluxora</h2>
           <div className="chips">
@@ -238,7 +381,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
             ))}
           </div>
         </div>
-        <div className="grid">
+        <div className="grid" key={category}>
           {items.map(
             (item, i) =>
               (category === "All" || item.category === category) && (

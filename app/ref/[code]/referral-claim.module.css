@@ -289,3 +289,5 @@
     animation: none;
   }
 }
+.page .main{background:#18181c}
+.workspace .stateCard{background:#f7f7fa;box-shadow:none}

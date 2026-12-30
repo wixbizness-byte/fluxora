@@ -182,3 +182,9 @@
     border-bottom: 1px solid #ffffff12;
   }
 }
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:no-preference){
+.links a,.header .trial{transition:color .18s,background-color .18s}
+.links[data-open=true]{animation:unfold .22s ease-out}
+}
+@media(max-width:360px){.header .trial{font-size:12px;padding-inline:8px}.bar{gap:4px}.header .logo{font-size:21px}}

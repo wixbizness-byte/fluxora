@@ -377,7 +377,7 @@ export default function StartGuide() {
                 <strong>{step + 1} / {questions.length}</strong>
               </div>
 
-              <div className={styles.questionBlock}>
+              <div key={current.id} className={styles.questionBlock}>
                 <span className={styles.eyebrow}>{PROFILE_LABELS[current.id] || "Your answer"}</span>
                 <h1>{current.question}</h1>
                 <p className={styles.questionHelp}>{current.helperText}</p>

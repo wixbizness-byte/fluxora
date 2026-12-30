@@ -363,7 +363,7 @@ export default function ReferClient({ showRecentActivity = true }: { showRecentA
     return (
       <div className={styles.page}>
         <section className={styles.centerCard}>
-          <p className={styles.kicker}>Fluxora Refer & Earn</p>
+          <p data-referral-welcome className={styles.kicker}>Get started</p>
           <h1>Invite friends. Earn access.</h1>
           <p>Anyone can become a Fluxora referrer. Verify one Gmail, connect one Telegram account, and receive your own permanent referral link.</p>
           {error && <div className={styles.error}>{error}</div>}

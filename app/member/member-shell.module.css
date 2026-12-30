@@ -50,3 +50,12 @@
     font-size: 15px;
   }
 }
+
+.page > main{background:#18181c;min-height:calc(100svh - 76px);padding-bottom:32px}
+.page .intro{padding-block:clamp(36px,6vw,80px) 28px}
+.intro p.eyebrow{color:#c6b1ff}
+.page .intro h1{font-size:clamp(36px,6vw,68px);color:#fafafa;max-width:none}
+.page .intro>p:last-child{color:#c9c7d1;line-height:1.5}
+@media(min-width:960px){
+ .page>main:has(>section[aria-label="Account access"]){display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-inline:8vw;gap:44px}
+}

@@ -1,5 +1,7 @@
+import { FxNav } from "../fx-nav";
+import { StudioFooter } from "../studio-footer";
 import type { Metadata } from "next";
-import { Badge, PageContainer, SiteFooter, SiteHeader } from "../components/fluxora";
+import { Badge, PageContainer } from "../components/fluxora";
 import {
   fallbackAccessPlans,
   fallbackPaymentSettings,
@@ -15,17 +17,7 @@ export const metadata: Metadata = {
   description: "Complete your Fluxora purchase through GCash and continue to payment confirmation.",
 };
 
-const NAV_LINKS = [
-  { href: "/start", label: "Guide" },
-  { href: "/prompts", label: "Prompts" },
-  { href: "/tools", label: "Tools" },
-  { href: "/member", label: "Member" },
-];
 
-const FOOTER_LINKS = [
-  ...NAV_LINKS,
-  { href: "/pricing", label: "Pricing" },
-];
 
 type CheckoutPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -91,17 +83,14 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   const initialPlanId = requestedPlan?.id || checkoutData.plans[0]?.id || "";
 
   return (
-    <div className={`fluxora-theme ${styles.page}`}>
-      <SiteHeader
-        links={NAV_LINKS}
-        cta={{ href: "/pricing", label: "Back to Pricing" }}
-      />
+    <div className={`fluxora-theme fx-studio ${styles.page}`}>
+      <FxNav current="/checkout" action={{href:"/pricing",label:"View plans"}}/>
 
       <main className={styles.main}>
         <PageContainer>
           <section className={styles.intro} aria-labelledby="checkout-heading">
             <Badge variant="brand">Checkout</Badge>
-            <h1 id="checkout-heading">Complete your Fluxora purchase.</h1>
+            <h1 id="checkout-heading">Review your order</h1>
             <p>
               Choose your access, send the exact GCash amount, then message Fluxora with your payment confirmation.
             </p>
@@ -117,7 +106,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
         </PageContainer>
       </main>
 
-      <SiteFooter links={FOOTER_LINKS} meta="© 2026 Fluxora" />
+      <StudioFooter/>
     </div>
   );
 }

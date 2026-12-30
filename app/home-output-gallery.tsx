@@ -1,6 +1,13 @@
 "use client";
 
-import { ExternalLink, X } from "lucide-react";
+import Thumbnail from "./thumbnail";
+import {
+  ExternalLink,
+  X,
+  ArrowLeft,
+  ArrowRight,
+  Maximize2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { HomeGalleryImage } from "./home-data";
 import styles from "./home.module.css";
@@ -15,33 +22,34 @@ type NavigatorWithSaveData = Navigator & {
   connection?: { saveData?: boolean };
 };
 
-function PreviewButton({ item, onPreview }: { item: HomeGalleryImage; onPreview: (item: HomeGalleryImage) => void }) {
+function PreviewButton({
+  item,
+  onPreview,
+}: {
+  item: HomeGalleryImage;
+  onPreview: (item: HomeGalleryImage) => void;
+}) {
   return (
-    <button className={styles.outputGalleryImageButton} type="button" onClick={() => onPreview(item)} aria-label={`Preview ${item.alt_text || "Fluxora creation"}`}>
-      <img
-        src={item.image_url}
-        alt={item.alt_text || "Fluxora creation preview"}
-        loading="lazy"
-        decoding="async"
-        fetchPriority="low"
-      />
+    <button
+      className={styles.outputGalleryImageButton}
+      type="button"
+      onClick={() => onPreview(item)}
+      aria-label={`Preview ${item.alt_text || "Fluxora creation"}`}
+    >
+      <Thumbnail src={item.image_url} sizes="(max-width: 720px) 43vw, 230px" />
+      <span>
+        <Maximize2 size={16} />
+      </span>
     </button>
-  );
-}
-
-function MovingRow({ items, direction, onPreview }: { items: HomeGalleryImage[]; direction: "left" | "right"; onPreview: (item: HomeGalleryImage) => void }) {
-  const loopItems = [...items, ...items];
-  return (
-    <div className={`${styles.outputGalleryRow} ${direction === "right" ? styles.outputGalleryRowRight : styles.outputGalleryRowLeft}`}>
-      <div className={styles.outputGalleryTrack}>
-        {loopItems.map((item, index) => <PreviewButton item={item} onPreview={onPreview} key={`${item.id}-${index}`} />)}
-      </div>
-    </div>
   );
 }
 
 export function HomeOutputGallery({ rows }: { rows: GalleryRows }) {
   const [selected, setSelected] = useState<HomeGalleryImage | null>(null);
+  const [group, setGroup] = useState(0);
+  const groups = [rows.top, rows.middle, rows.bottom].filter(
+    (row) => row.length,
+  );
   const [rowsVisible, setRowsVisible] = useState(false);
   const galleryRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -55,14 +63,15 @@ export function HomeOutputGallery({ rows }: { rows: GalleryRows }) {
       return;
     }
 
-    const saveData = (navigator as NavigatorWithSaveData).connection?.saveData === true;
+    const saveData =
+      (navigator as NavigatorWithSaveData).connection?.saveData === true;
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         setRowsVisible(true);
         observer.disconnect();
       },
-      { rootMargin: saveData ? "100px 0px" : "700px 0px" },
+      { rootMargin: saveData ? "100px 0px" : "320px 0px" },
     );
 
     observer.observe(gallery);
@@ -89,24 +98,83 @@ export function HomeOutputGallery({ rows }: { rows: GalleryRows }) {
         aria-label="Examples made with Fluxora"
         aria-busy={!rowsVisible}
       >
-        {rowsVisible && (
+        {rowsVisible && groups.length > 0 && (
           <>
-            <MovingRow items={rows.top} direction="left" onPreview={setSelected} />
-            <MovingRow items={rows.middle} direction="right" onPreview={setSelected} />
-            <MovingRow items={rows.bottom} direction="left" onPreview={setSelected} />
+            <div className={styles.mosaic} key={group}>
+              {groups[group].map((item) => (
+                <PreviewButton
+                  item={item}
+                  key={item.id}
+                  onPreview={setSelected}
+                />
+              ))}
+            </div>
+            {groups.length > 1 && (
+              <div className={styles.galleryControls}>
+                <button
+                  type="button"
+                  aria-label="Previous collection"
+                  onClick={() =>
+                    setGroup((i) => (i + groups.length - 1) % groups.length)
+                  }
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <span aria-live="polite">
+                  Collection {group + 1} of {groups.length}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next collection"
+                  onClick={() => setGroup((i) => (i + 1) % groups.length)}
+                >
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
 
-      <dialog ref={dialogRef} className={styles.previewModal} aria-label={`Preview ${selected?.alt_text || "Fluxora image"}`} onCancel={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) setSelected(null); }}>
+      <dialog
+        ref={dialogRef}
+        className={styles.previewModal}
+        aria-label={`Preview ${selected?.alt_text || "Fluxora image"}`}
+        onCancel={() => setSelected(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setSelected(null);
+        }}
+      >
         {selected && (
           <div className={styles.previewPanel}>
-            <button className={styles.previewClose} type="button" onClick={() => setSelected(null)} aria-label="Close preview"><X size={20} /></button>
-            <div className={styles.previewImageWrap}><img src={selected.image_url} alt={selected.alt_text || "Fluxora image preview"} decoding="async" /></div>
+            <button
+              className={styles.previewClose}
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Close preview"
+            >
+              <X size={20} />
+            </button>
+            <div className={styles.previewImageWrap}>
+              <img
+                src={selected.image_url}
+                alt={selected.alt_text || "Fluxora image preview"}
+                decoding="async"
+              />
+            </div>
             <div className={styles.previewMeta}>
               <span>Fluxora preview</span>
               <h2>{selected.alt_text || "Creative preview"}</h2>
-              {selected.target_url && <a href={selected.target_url} target="_blank" rel="noopener noreferrer">{selected.cta_label || "Open resource"} <ExternalLink size={15} /></a>}
+              {selected.target_url && (
+                <a
+                  href={selected.target_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {selected.cta_label || "Open resource"}{" "}
+                  <ExternalLink size={15} />
+                </a>
+              )}
             </div>
           </div>
         )}
