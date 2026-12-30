@@ -1,0 +1,46 @@
+/* Phase 1 draft. Opt-in preview only. No runtime import. */
+[data-fluxora-preview] {
+  color-scheme: dark;
+  --fx-bg: #18181C;
+  --fx-panel: #222228;
+  --fx-raised: #2C2C34;
+  --fx-rule: #393940;
+  --fx-control-edge: #85858F;
+  --fx-text: #F7F7FA;
+  --fx-muted: #B9B9C4;
+  --fx-brand: #723BFA;
+  --fx-on-brand: #FFFFFF;
+  --fx-link: #BEAAFF;
+  --fx-action: #B9F500;
+  --fx-on-action: #18181C;
+  --fx-focus: #D8CDFF;
+  --fx-danger: #FFA6AB;
+  --fx-success: #83DFB1;
+  --fx-warning: #FFCF82;
+  --fx-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --fx-body: 'Inter', system-ui, sans-serif;
+  --fx-hero: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
+  --fx-heading: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  --fx-copy: 1rem;
+  --fx-label: .875rem;
+  --fx-space-1: 4px;
+  --fx-space-2: 8px;
+  --fx-space-3: 12px;
+  --fx-space-4: 16px;
+  --fx-space-6: 24px;
+  --fx-space-8: 32px;
+  --fx-space-12: 48px;
+  --fx-space-16: 64px;
+  --fx-space-24: 96px;
+  --fx-gutter: clamp(16px, 4vw, 64px);
+  --fx-max: 1280px;
+  --fx-target: 44px;
+  --fx-control-radius: 8px;
+  --fx-media-radius: 12px;
+  --fx-fast: 120ms;
+  --fx-enter: 200ms;
+  --fx-ease: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fluxora-preview] { --fx-fast: 0ms; --fx-enter: 0ms; }
+}
