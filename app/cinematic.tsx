@@ -92,7 +92,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
   ];
   return (
     <div className="fx-cine">
-      <section className="hero">
+      <section className="fx-hero">
         <svg
           className="waves"
           aria-hidden="true"
@@ -119,7 +119,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
         </svg>
         <div className="wrap stage">
           <div className="pitch">
-            <span className="eyebrow">
+            <span className="fx-eyebrow">
               <i />
               AI CREATIVE STUDIO
             </span>

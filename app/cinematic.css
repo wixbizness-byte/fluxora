@@ -110,7 +110,7 @@
 .fx-cine .section-top {
   justify-content: space-between;
 }
-.fx-cine .hero {
+.fx-cine .fx-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -133,17 +133,17 @@
   opacity: 0.65;
   z-index: -1;
 }
-.fx-cine .eyebrow {
+.fx-cine .fx-eyebrow {
   font: 600 11px/1.4 var(--font-inter);
   letter-spacing: 0.155em;
   display: inline-flex;
   align-items: center;
   gap: 11px;
 }
-.fx-cine .eyebrow {
+.fx-cine .fx-eyebrow {
   color: #c7b3ff;
 }
-.fx-cine .eyebrow i {
+.fx-cine .fx-eyebrow i {
   display: inline-block;
   width: 24px;
   height: 12px;
@@ -533,7 +533,7 @@
     margin: auto;
     font-size: 15px;
   }
-  .fx-cine .eyebrow {
+  .fx-cine .fx-eyebrow {
     font-size: 10px;
   }
   .fx-cine .actions {
@@ -745,4 +745,10 @@ body:has(.fx-cine dialog[open]) {
   .fx-cine .dots button {
     width: 16px;
   }
+}
+@media(max-width:1000px){
+  .fx-cine .actions a,.fx-cine .actions .primary{padding:0 10px;min-height:48px;font-size:13px;gap:6px}
+}
+@media(max-width:360px){
+  .fx-cine .actions a,.fx-cine .actions .primary{font-size:12px;padding:0 9px}
 }

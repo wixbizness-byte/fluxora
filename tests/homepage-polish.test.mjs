@@ -20,19 +20,24 @@ test("homepage search UI is removed", () => {
   assert.equal(page.includes("Search Fluxora"), false, "homepage should not render a search control");
 });
 
-test("mobile hero has visible gallery with edge blending", () => {
-  const css = read("app/home.module.css");
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*\.heroGallery \{[^}]*opacity:\s*\.98/s);
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*\.heroGalleryRow \{[^}]*mask-image:\s*linear-gradient\(90deg, transparent 0%,#000 14%,#000 86%,transparent 100%\)/s);
+test("cinematic home offers the quiz and direct directory before the carousel", () => {
+  const page = read("app/cinematic.tsx");
+  const actions = page.slice(page.indexOf("data-hero-actions"), page.indexOf('id="reel"'));
+  assert.match(actions, /href="\/start\?quiz=1"[^>]*>\s*Help me choose/);
+  assert.match(actions, /href="\/tools"[^>]*>[\s\S]*Browse tools/);
+  assert.equal(actions.match(/<a /g)?.length, 2);
+  assert.match(page, /onTouchEnd/);
+  assert.match(page, /aria-label="Next example"/);
+  assert.match(read("app/start/start-guide.tsx"), /get\("quiz"\)===?"1"/);
 });
 
-test("hero previews support configurable CTA labels", () => {
-  const data = read("app/home-data.ts");
-  const gallery = read("app/home-hero-gallery.tsx");
-  const admin = read("app/admin/homepage-content-admin.tsx");
-  assert.match(data, /cta_label:\s*string/);
-  assert.match(gallery, /selected\.cta_label\s*\|\|\s*"Open resource"/);
-  assert.match(admin, /CTA label/);
+test("only a selected campaign mounts a video and its configurable destination", () => {
+  const page = read("app/cinematic.tsx");
+  assert.match(page, /selected && \(\s*<CampaignDialog/);
+  assert.match(page, /href=\{item.destination\}/);
+  assert.match(page, /playsInline/);
+  assert.match(read("app/admin/showcase-editor.tsx"), /Publish showcase/);
+  assert.match(read("app/admin/homepage-content-admin.tsx"), /CTA label/);
 });
 
 test("homepage admin supports direct image upload", () => {
