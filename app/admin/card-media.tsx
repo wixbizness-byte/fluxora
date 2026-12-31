@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getSession, uploadPublicFile } from "../lib/supabase";
+import { getSession } from "../lib/supabase";
 import { uploadHomepageMedia } from "../lib/homepage-media-upload";
 import { validURL } from "../showcase";
 import styles from "./homepage-content-admin.module.css";
@@ -31,34 +31,18 @@ export default function CardMedia({
     setMessage("Uploading…");
     try {
       if (field === "video") {
-        if (
-          file.type !== "video/mp4" ||
-          !file.size ||
-          file.size > 30 * 1024 * 1024
-        )
-          throw Error("Choose an MP4 up to 30 MB.");
-        const result = await uploadPublicFile(
-          "onboarding-video",
-          `cards/${crypto.randomUUID()}.mp4`,
-          file,
-        );
-        if (!result.data)
-          throw Error(result.error?.message || "Upload failed.");
-        onChange(field, result.data);
-      } else {
-        if (
-          !file.type.startsWith("image/") ||
-          !file.size ||
-          file.size > 10 * 1024 * 1024
-        )
-          throw Error("Choose an image up to 10 MB.");
-        const session = await getSession();
-        if (!session) throw Error("Sign in again to upload.");
-        onChange(
-          field,
-          await uploadHomepageMedia(file, kind, session.access_token),
-        );
+        if (file.type !== "video/mp4" || !file.size || file.size > 95 * 1024 * 1024)
+          throw Error("Choose an MP4 up to 95 MB.");
+      } else if (
+        !file.type.startsWith("image/") ||
+        !file.size ||
+        file.size > 10 * 1024 * 1024
+      ) {
+        throw Error("Choose an image up to 10 MB.");
       }
+      const session = await getSession();
+      if (!session) throw Error("Sign in again to upload.");
+      onChange(field, await uploadHomepageMedia(file, kind, session.access_token));
       setMessage("Uploaded. Save to publish.");
     } catch (error) {
       setMessage(
@@ -101,7 +85,7 @@ export default function CardMedia({
           <label>
             {field === "poster"
               ? "Image or thumbnail (up to 10 MB)"
-              : "Optional MP4 (up to 30 MB)"}
+              : "Optional MP4 (up to 95 MB)"}
             <input
               type="file"
               disabled={busy}

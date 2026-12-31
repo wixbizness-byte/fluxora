@@ -1,8 +1,15 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 export const HOMEPAGE_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
+export const HOMEPAGE_VIDEO_MAX_BYTES = 95 * 1024 * 1024;
+
+function uploadLimit(contentType: string) {
+  return contentType === "video/mp4" ? HOMEPAGE_VIDEO_MAX_BYTES : HOMEPAGE_MEDIA_MAX_BYTES;
+}
+
 const TOKEN_TTL_SECONDS = 300;
 const TYPES = {
+  "video/mp4": { extension: "mp4", signature: (bytes: Buffer) => bytes.length >= 12 && bytes.subarray(4, 8).toString() === "ftyp" },
   "image/jpeg": { extension: "jpg", signature: (bytes: Buffer) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff },
   "image/png": { extension: "png", signature: (bytes: Buffer) => bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) },
   "image/webp": { extension: "webp", signature: (bytes: Buffer) => bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP" },
@@ -37,7 +44,7 @@ function exactClaims(value: unknown): value is HomepageUploadClaims {
     claim.operation === "upload-homepage" &&
     (claim.kind === "hero" || claim.kind === "tools") &&
     typeof claim.contentType === "string" && claim.contentType in TYPES &&
-    Number.isSafeInteger(claim.size) && Number(claim.size) > 0 && Number(claim.size) <= HOMEPAGE_MEDIA_MAX_BYTES &&
+    Number.isSafeInteger(claim.size) && Number(claim.size) > 0 && Number(claim.size) <= uploadLimit(claim.contentType) &&
     Number.isSafeInteger(claim.exp) &&
     typeof claim.objectKey === "string" && validHomepageObjectKey(claim.objectKey, claim.kind, claim.contentType as keyof typeof TYPES);
 }
@@ -49,13 +56,13 @@ function validHomepageObjectKey(key: string, kind: HomepageMediaKind, contentTyp
 export async function authorizeHomepageUpload(input: UploadRequest, secret: string, now = Math.floor(Date.now() / 1000), makeUuid = randomUUID) {
   if (secret.length < 32) throw new Error("Homepage media signing is not configured.");
   if (input.kind !== "hero" && input.kind !== "tools") throw new Error("Invalid homepage media kind.");
-  if (typeof input.contentType !== "string" || !(input.contentType in TYPES)) throw new Error("Unsupported image type.");
-  if (!Number.isSafeInteger(input.size) || Number(input.size) <= 0) throw new Error("An empty image cannot be uploaded.");
-  if (Number(input.size) > HOMEPAGE_MEDIA_MAX_BYTES) throw new Error("Image is too large.");
-  if (typeof input.signature !== "string") throw new Error("Image signature is missing.");
+  if (typeof input.contentType !== "string" || !(input.contentType in TYPES)) throw new Error("Unsupported media type.");
+  if (!Number.isSafeInteger(input.size) || Number(input.size) <= 0) throw new Error("An empty file cannot be uploaded.");
+  if (Number(input.size) > uploadLimit(input.contentType)) throw new Error(input.contentType === "video/mp4" ? "Video must be 95 MB or smaller." : "Image is too large.");
+  if (typeof input.signature !== "string") throw new Error("File signature is missing.");
   const bytes = Buffer.from(input.signature, "base64");
   const type = input.contentType as keyof typeof TYPES;
-  if (!TYPES[type].signature(bytes)) throw new Error("Image signature does not match its content type.");
+  if (!TYPES[type].signature(bytes)) throw new Error("File signature does not match its content type.");
   const claims: HomepageUploadClaims = {
     operation: "upload-homepage",
     kind: input.kind,
