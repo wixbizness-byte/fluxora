@@ -77,7 +77,7 @@ export default async function HomePage() {
               <div className={styles.picture}>
                 <Thumbnail
                   src={tool.image_url}
-                  sizes="(max-width: 620px) 30vw, 228px"
+                  sizes="(max-width: 620px) 30vw, (min-width: 1024px) and (orientation: landscape) clamp(190px, 15vw, 340px), 230px"
                 />
               </div>
               <div className={styles.toolPreviewBody}>

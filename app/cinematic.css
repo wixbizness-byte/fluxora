@@ -856,3 +856,73 @@ body:has(.fx-cine dialog[open]) {
       radial-gradient(ellipse at 50% 72%, #281e3a, transparent 52%), #151519;
   }
 }
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .fx-cine .wrap {
+    width: var(--home-width);
+  }
+  .fx-cine .stage {
+    /* Leave room for both the header and hero dividers. */
+    min-height: calc(100svh - var(--home-bar) - 2px);
+    grid-template-columns: 39% 59%;
+    justify-content: space-between;
+  }
+  .fx-cine .pitch {
+    padding-block: clamp(20px, 4svh, 56px);
+  }
+  .fx-cine .pitch h1 {
+    max-width: 4.25em;
+    font-size: clamp(68px, min(7.4vw, 14svh), 176px);
+    margin-block: clamp(16px, 2.6svh, 36px);
+  }
+  .fx-cine .pitch p {
+    font-size: clamp(17px, 1.2vw, 26px);
+    text-wrap: pretty;
+  }
+  .fx-cine .fx-eyebrow {
+    font-size: clamp(11px, .72vw, 16px);
+  }
+  .fx-cine .actions {
+    margin-top: clamp(20px, 3.6svh, 48px);
+  }
+  .fx-cine .actions a {
+    font-size: var(--home-text);
+    min-height: var(--home-button);
+    padding-inline: clamp(14px, 1.4vw, 32px);
+  }
+  .fx-cine .fan {
+    height: clamp(320px, min(36vw, 70svh, 100svh - 210px), 860px);
+  }
+  .fx-cine .filmname {
+    font-size: clamp(14px, 1.05vw, 24px);
+  }
+  .fx-cine .examples {
+    min-height: var(--home-section);
+    display: grid;
+    align-content: center;
+    padding-block: var(--space);
+  }
+  .fx-cine .section-top {
+    margin-bottom: var(--home-gap);
+  }
+  .fx-cine h2 {
+    font-size: var(--home-title);
+  }
+  .fx-cine .chips button,
+  .fx-cine .card small {
+    font-size: var(--home-text);
+  }
+  .fx-cine .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: clamp(14px, 1.2vw, 30px);
+  }
+  .fx-cine .grid article {
+    max-width: none;
+  }
+  .fx-cine .cover {
+    aspect-ratio: 2/3;
+  }
+  .fx-cine .card strong {
+    font-size: clamp(18px, 1.3vw, 30px);
+  }
+}

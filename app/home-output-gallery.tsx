@@ -36,7 +36,7 @@ function PreviewButton({
       onClick={() => onPreview(item)}
       aria-label={`Preview ${item.alt_text || "Fluxora creation"}`}
     >
-      <Thumbnail src={item.image_url} sizes="(max-width: 720px) 43vw, 230px" />
+      <Thumbnail src={item.image_url} sizes="(max-width: 900px) 43vw, clamp(230px, 15vw, 355px)" />
       <span>
         <Maximize2 size={16} />
       </span>

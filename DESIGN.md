@@ -44,3 +44,7 @@ Use 120ms for hover and press, 200ms for menus and disclosure. Animate opacity o
 ## Creator onboarding
 
 Both Start creating actions enter /start. Google sign-in happens in Tools so creators can continue there with their session. Keep /start?quiz=1 available as the optional tool finder. Omit the welcome player until a square MP4 is published in /admin/start. Never expose a personal code in navigation, analytics, profile fields or URL parameters.
+
+## Desktop landing page
+
+On landscape screens at least 1024px wide, size the header and opening campaign together to fill the available browser height. Align the navigation, campaign, lower sections and footer to the same edges. Keep the centered preview at 9:16 with its controls visible. Give each main section a screen on 16:9 displays, allowing longer content and open questions to grow naturally. The closing action shares the final view with the footer. Preserve the compact phone layout and normal page scrolling.

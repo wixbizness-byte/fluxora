@@ -24,18 +24,18 @@
 .header a,
 .rail a {
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--home-link, 14px);
   font-weight: 550;
   color: #d1d1da;
   gap: 9px;
   min-height: 44px;
 }
 .bar {
-  max-width: 1620px;
+  max-width: var(--home-width, 1620px);
   margin: auto;
-  padding: 0 5.6vw;
+  padding: 0 var(--home-nav-padding, 5.6vw);
   justify-content: space-between;
-  height: 76px;
+  height: var(--home-bar, 76px);
 }
 .links {
   gap: clamp(18px, 2.6vw, 44px);

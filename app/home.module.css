@@ -567,3 +567,99 @@
     animation-delay: 90ms;
   }
 }
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .page[data-home-theme="cinematic"] {
+    --home-width: min(88.8%, 2120px);
+    --home-bar: clamp(68px, 8svh, 96px);
+    --home-nav-padding: 0px;
+    --home-link: clamp(14px, .88vw, 20px);
+    --home-section: min(100svh, 68vw);
+    --space: clamp(36px, 6svh, 96px);
+    --home-gap: clamp(24px, 4svh, 56px);
+    --home-title: clamp(42px, 3.7vw, 88px);
+    --home-text: clamp(16px, .95vw, 22px);
+    --home-button: clamp(52px, 3.2vw, 72px);
+    font-size: var(--home-text);
+  }
+  .content {
+    width: var(--home-width);
+  }
+  .content > section {
+    display: grid;
+    align-content: center;
+    min-height: var(--home-section);
+  }
+  .content :is(.heading, .community, .faq) h2 {
+    font-size: var(--home-title);
+  }
+  .heading {
+    margin-bottom: var(--home-gap);
+  }
+  .content .tool {
+    grid-template-columns: 36px clamp(190px, 15vw, 340px) 1fr auto;
+    padding-block: clamp(14px, 2.3svh, 32px);
+  }
+  .toolPreviewBody h3 {
+    font-size: clamp(28px, 2.2vw, 52px);
+  }
+  .toolPreviewBody p {
+    font-size: var(--home-text);
+  }
+  .toolPreviewBody span {
+    font-size: clamp(12px, .78vw, 18px);
+  }
+  .mosaic {
+    aspect-ratio: 3.6;
+  }
+  .outputGallery {
+    min-height: 0;
+  }
+  .outputGallery[aria-busy="true"]::before {
+    content: "";
+    display: block;
+    aspect-ratio: 3.6;
+    margin-bottom: 68px;
+  }
+  .galleryControls {
+    font-size: var(--home-text);
+  }
+  .community {
+    display: grid;
+    align-content: center;
+    padding: clamp(56px, 6vw, 144px);
+    min-height: calc(var(--home-section) * .72);
+  }
+  .community::after {
+    width: 42%;
+    right: -12%;
+    top: auto;
+    bottom: 35%;
+  }
+  .community > svg {
+    width: 2.5em;
+    height: 2.5em;
+  }
+  .community p {
+    max-width: 42ch;
+    font-size: clamp(18px, 1.3vw, 30px);
+  }
+  .community div {
+    gap: 32px;
+    margin-top: var(--home-gap);
+  }
+  .faq summary {
+    font-size: clamp(20px, 1.5vw, 34px);
+    padding-block: clamp(22px, 3.4svh, 48px);
+  }
+  .final .content {
+    min-height: 70svh;
+  }
+  .final h2 {
+    font-size: clamp(68px, 7.2vw, 172px);
+  }
+  .final a {
+    min-height: var(--home-button);
+    padding-inline: clamp(16px, 1.4vw, 32px);
+  }
+}

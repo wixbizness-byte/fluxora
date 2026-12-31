@@ -3,11 +3,11 @@
   border-top: 1px solid #323239;
   color: #fafafa;
   font:
-    14px var(--font-inter),
+    var(--home-link, 14px) var(--font-inter),
     sans-serif;
 }
 .inner {
-  width: min(1440px, 89%);
+  width: var(--home-width, min(1440px, 89%));
   margin: auto;
   display: grid;
   grid-template-columns: 2fr repeat(3, 1fr);
@@ -20,7 +20,7 @@
   justify-items: start;
 }
 .inner strong {
-  font-size: 15px;
+  font-size: var(--home-text, 15px);
   margin-bottom: 10px;
 }
 .inner a {
