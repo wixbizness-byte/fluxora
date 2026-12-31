@@ -162,7 +162,7 @@ export default async function HomePage() {
             make <em>next?</em>
           </h2>
           <div>
-            <a href="/start?quiz=1">
+            <a href="/start">
               Start creating <ArrowRight size={18} />
             </a>
             <a href="/tools">

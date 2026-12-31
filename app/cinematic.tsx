@@ -312,7 +312,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
               from one photo.
             </p>
             <div className="actions" data-hero-actions>
-              <a className="primary" href="/start?quiz=1">
+              <a className="primary" href="/start">
                 Start creating <ArrowRight size={18} />
               </a>
               <a href="/tools" className="sub">

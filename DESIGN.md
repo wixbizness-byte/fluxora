@@ -40,3 +40,7 @@ Use 120ms for hover and press, 200ms for menus and disclosure. Animate opacity o
 | Access gate | Explain the restriction before sign-in. Show the intended destination and a way back. Preserve the task through login. |
 | Generation | Upload → automatic concept choice → generation → image and prompt. Show the actual stage, preserve aspect ratio and separate Copy from Download. Do not cover controls with ads or charge twice on retry. |
 | Admin | Compact rows, filters and explicit action labels. Wrap shortcut navigation. Keep destructive actions away from routine edits. |
+
+## Creator onboarding
+
+Both Start creating actions enter /start. Google sign-in happens in Tools so creators can continue there with their session. Keep /start?quiz=1 available as the optional tool finder. Omit the welcome player until a square MP4 is published in /admin/start. Never expose a personal code in navigation, analytics, profile fields or URL parameters.

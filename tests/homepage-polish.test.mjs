@@ -20,10 +20,10 @@ test("homepage search UI is removed", () => {
   assert.equal(page.includes("Search Fluxora"), false, "homepage should not render a search control");
 });
 
-test("cinematic home offers the quiz and direct directory before the carousel", () => {
+test("cinematic home offers onboarding and direct directory before the carousel", () => {
   const page = read("app/cinematic.tsx");
   const actions = page.slice(page.indexOf("data-hero-actions"), page.indexOf("<Reel "));
-  assert.match(actions, /href="\/start\?quiz=1"[^>]*>\s*Start creating/);
+  assert.match(actions, /href="\/start"[^>]*>\s*Start creating/);
   assert.match(actions, /href="\/tools"[^>]*>[\s\S]*Browse tools/);
   assert.equal(actions.match(/<a /g)?.length, 2);
   assert.match(page, /onTouchEnd/);
@@ -98,4 +98,12 @@ test("the reel keeps arrows and dots without overlays or background waves", () =
   assert.doesNotMatch(controls, /[Pp]ause|[Pp]lay/);
   assert.doesNotMatch(source, /media-tag|className="waves"|Help me choose/);
   assert.match(read("app/page.tsx"), /Start creating/);
+});
+
+test("both start actions lead to setup, and the existing quiz stays separate", () => {
+  assert.ok(read("app/page.tsx").includes('href="/start"'));
+  const start = read("app/start/page.tsx");
+  assert.ok(start.includes('quiz !== "1"'));
+  assert.ok(start.includes('redirect("/tools/welcome?setup=1")'));
+  assert.ok(read("app/admin/start/start-admin.tsx").includes("<IntroVideo />"));
 });

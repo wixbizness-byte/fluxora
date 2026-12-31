@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import IntroVideo from "./intro-video";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   deleteRow,
   getSession,
@@ -82,51 +83,7 @@ export default function StartAdminClient() {
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function boot() {
-      const session = await getSession();
-      if (!session) {
-        if (!cancelled) setChecking(false);
-        return;
-      }
-
-      const admin = await queryOne<{ user_id: string }>(
-        "site_admins",
-        `select=user_id&user_id=eq.${encodeURIComponent(session.user.id)}`,
-        true,
-      );
-
-      if (cancelled) return;
-      if (!admin.data || admin.error) {
-        setChecking(false);
-        return;
-      }
-
-      setIsAdmin(true);
-      setChecking(false);
-    }
-
-    boot().catch((error) => {
-      if (!cancelled) {
-        setNotice(error instanceof Error ? error.message : "Unable to verify admin access.");
-        setChecking(false);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isAdmin) return;
-    void loadAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin]);
-
-  async function loadAll() {
+  const loadAll = useCallback(async () => {
     setNotice("Loading Start configuration…");
 
     const [questionResult, optionResult, toolResult, recResult] = await Promise.all([
@@ -153,7 +110,46 @@ export default function StartAdminClient() {
       Object.fromEntries((recResult.data || []).map((row) => [row.tool_id, row])),
     );
     setNotice("Start configuration loaded.");
-  }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function boot() {
+      const session = await getSession();
+      if (!session) {
+        if (!cancelled) setChecking(false);
+        return;
+      }
+
+      const admin = await queryOne<{ user_id: string }>(
+        "site_admins",
+        `select=user_id&user_id=eq.${encodeURIComponent(session.user.id)}`,
+        true,
+      );
+
+      if (cancelled) return;
+      if (!admin.data || admin.error) {
+        setChecking(false);
+        return;
+      }
+
+      setIsAdmin(true);
+      setChecking(false);
+      await loadAll();
+    }
+
+    boot().catch((error) => {
+      if (!cancelled) {
+        setNotice(error instanceof Error ? error.message : "Unable to verify admin access.");
+        setChecking(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadAll]);
 
   const activeCount = useMemo(
     () => questions.filter((question) => question.is_active).length,
@@ -411,10 +407,10 @@ export default function StartAdminClient() {
       <header className={styles.header}>
         <div>
           <span className={styles.kicker}>Start / Onboarding</span>
-          <h1>Control the Fluxora onboarding quiz.</h1>
+          <h1>Creator onboarding</h1>
           <p>
             Edit up to 10 questions and choose which active resources from /tools can be
-            recommended. DeepSeek integration is added in Phase 2.
+            recommended after setup.
           </p>
         </div>
         <div className={styles.headerMeta}>
@@ -423,6 +419,7 @@ export default function StartAdminClient() {
         </div>
       </header>
 
+      <IntroVideo />
       <nav className={styles.tabs} aria-label="Start admin sections">
         <button
           type="button"
