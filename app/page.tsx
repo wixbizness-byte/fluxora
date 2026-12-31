@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import {
   ArrowUpRight,
   ArrowRight,
-  BookOpen,
   MessagesSquare,
-  ShoppingBag,
   Plus,
 } from "lucide-react";
 import Thumbnail from "./thumbnail";
@@ -106,7 +104,7 @@ export default async function HomePage() {
           </div>
           <HomeOutputGallery rows={content.gallery} />
         </section>
-        <section className={styles.destinations} data-destinations>
+        <section data-destinations>
           <div className={styles.community}>
             <MessagesSquare size={28} />
             <h2>Meet other creators</h2>
@@ -130,34 +128,6 @@ export default async function HomePage() {
                 Telegram <ArrowUpRight size={16} />
               </a>
             </div>
-          </div>
-          <div className={styles.more}>
-            <a
-              className={styles.destinationCard}
-              href="https://curzzo.com/communities/ai-content-creation-academy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <BookOpen />
-              <div>
-                <h3>AI content course</h3>
-                <p>Learn how to plan and make product content.</p>
-              </div>
-              <ArrowUpRight />
-            </a>
-            <a
-              className={styles.destinationCard}
-              href="https://karousel.shop"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ShoppingBag />
-              <div>
-                <h3>Karousel</h3>
-                <p>Find clothes and outfit ideas for your next shoot.</p>
-              </div>
-              <ArrowUpRight />
-            </a>
           </div>
         </section>
         <section className={styles.faq}>
