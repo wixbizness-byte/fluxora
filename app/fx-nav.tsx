@@ -18,9 +18,6 @@ import s from "./fx-nav.module.css";
 const paths = [
   ["/tools", "Tools"],
   ["/prompts", "Prompts"],
-  ["/start", "Guide"],
-  ["/shop", "Shop"],
-  ["/pricing", "Pricing"],
   ["/member", "Member"],
 ];
 export function FxNav({
