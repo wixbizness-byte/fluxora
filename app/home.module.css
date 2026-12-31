@@ -210,7 +210,7 @@
   right: 10px;
   z-index: 2;
 }
-.previewImageWrap img {
+.previewImageWrap :is(img,video) {
   display: block;
   width: 100%;
   max-height: 80dvh;
@@ -490,7 +490,7 @@
   .previewPanel {
     grid-template-columns: 1fr;
   }
-  .previewImageWrap img {
+  .previewImageWrap :is(img,video) {
     max-height: 58dvh;
   }
   .previewMeta {
@@ -662,4 +662,25 @@
     min-height: var(--home-button);
     padding-inline: clamp(16px, 1.4vw, 32px);
   }
+}
+
+.content .tool { position: relative; align-items: center; }
+.go::after { content: ""; position: absolute; inset: 0; }
+.picture { width: 100%; }
+.watch {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  display: grid; place-items: center; color: white; background: transparent; cursor: pointer;
+}
+.watch svg { background: #111c; border-radius: 50%; padding: 11px; box-sizing: content-box; }
+.watch:focus-visible, .outputGalleryImageButton:focus-visible { outline: 3px solid #d8c9ff; outline-offset: -4px; }
+.mosaic[data-sized] {
+  aspect-ratio: auto;
+  grid-template-rows: auto;
+  align-items: center;
+}
+.mosaic[data-sized] .outputGalleryImageButton { height: auto; aspect-ratio: 9/16; }
+.mosaic[data-sized] .outputGalleryImageButton img { position: absolute; inset: 0; }
+@media (max-width: 900px) {
+  .mosaic[data-sized][data-count] > button:first-child { grid-row: auto; grid-column: auto; }
+  .mosaic[data-sized] { grid-auto-rows: auto; }
 }

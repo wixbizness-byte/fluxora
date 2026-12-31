@@ -5,6 +5,8 @@ export const HOMEPAGE_REVALIDATE_SECONDS = 60;
 type HomeGalleryImage = {
   id: string;
   image_url: string;
+  video_url?: string | null;
+  card_ratio?: "4:3" | "9:16" | null;
   target_url: string;
   cta_label: string;
   alt_text: string;
@@ -19,6 +21,8 @@ type HomeToolPreview = {
   title: string;
   description: string;
   image_url: string;
+  video_url?: string | null;
+  card_ratio?: "4:3" | "9:16" | null;
   button_label: string;
   button_url: string;
   sort_order: number;
@@ -57,8 +61,8 @@ export type HomepageCache = <T>(
   options: CacheOptions,
 ) => () => Promise<T>;
 
-const GALLERY_QUERY = "select=id,image_url,target_url,cta_label,alt_text,row_position,sort_order,is_active&is_active=eq.true&sort_order=lte.6&order=row_position.asc,sort_order.asc";
-const TOOLS_QUERY = "select=id,badge,title,description,image_url,button_label,button_url,sort_order,is_active&is_active=eq.true&order=sort_order.asc&limit=3";
+const GALLERY_QUERY = "select=id,image_url,video_url,card_ratio,target_url,cta_label,alt_text,row_position,sort_order,is_active&is_active=eq.true&sort_order=lte.6&order=row_position.asc,sort_order.asc";
+const TOOLS_QUERY = "select=id,badge,title,description,image_url,video_url,card_ratio,button_label,button_url,sort_order,is_active&is_active=eq.true&order=sort_order.asc&limit=3";
 const FAQS_QUERY = "select=id,question,answer,sort_order,is_active&is_active=eq.true&order=sort_order.asc&limit=5";
 
 export function createHomepageContentLoader<T>({

@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {protocol:"https",hostname:"media.fluxora.wiki",pathname:"/homepage/tools/**"},
+      {protocol:"https",hostname:"media.fluxora.wiki",pathname:"/homepage/hero/**"},
       {protocol:"https",hostname:"media.fluxora.wiki",pathname:"/community/**"},
       {protocol:"https",hostname:"fluxora-tool-directory-media.ppopsoda3.workers.dev",pathname:"/media/directory/cards/**"},
     ],

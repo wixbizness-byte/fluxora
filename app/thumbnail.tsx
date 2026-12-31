@@ -12,7 +12,7 @@ export default function Thumbnail({
 }) {
   const [failed, setFailed] = useState(false);
   const supported =
-    /^https:\/\/(media\.fluxora\.wiki\/(homepage\/tools|community)\/|fluxora-tool-directory-media\.ppopsoda3\.workers\.dev\/media\/directory\/cards\/)/.test(
+    /^https:\/\/(media\.fluxora\.wiki\/(homepage\/(tools|hero)|community)\/|fluxora-tool-directory-media\.ppopsoda3\.workers\.dev\/media\/directory\/cards\/)/.test(
       src,
     );
   if (!src) return null;

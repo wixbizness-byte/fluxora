@@ -1,7 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import { queryOne, updateRow } from "../lib/supabase";
-import { type Example, type Showcase, validItem, validURL } from "../showcase";
+import { type Example, type Showcase, validItem } from "../showcase";
+import CardMedia from "./card-media";
 import s from "./homepage-content-admin.module.css";
 export default function ShowcaseEditor() {
   const [items, set] = useState<Example[]>([]);
@@ -65,9 +66,7 @@ export default function ShowcaseEditor() {
         <div>
           <h3>Featured campaigns</h3>
           <p>
-            The first item opens in the center. Use a 9:16 poster and a public
-            HTTPS link to an MP4. Leave video blank for a photo. Only publish
-            public assets.
+            The first item opens in the center. Upload a thumbnail and optionally a video. Only thumbnails load before a click.
           </p>
         </div>
       </div>
@@ -80,31 +79,17 @@ export default function ShowcaseEditor() {
             style={{ minWidth: 0 }}
           >
             <legend>Position {i + 1}</legend>
-            {validURL(x.video) ? (
-              <video
-                controls
-                preload="none"
-                poster={validURL(x.poster) ? x.poster : undefined}
-                src={x.video}
-                style={{ width: "100%", height: 170, background: "black" }}
-              />
-            ) : validURL(x.poster) ? (
-              <img
-                src={x.poster}
-                alt=""
-                style={{ height: 150, maxWidth: "100%" }}
-              />
-            ) : null}
+            <CardMedia kind="hero" poster={x.poster} video={x.video} ratio={x.ratio || ""}
+              busy={busy} setBusy={lock} onChange={(field, value) =>
+                change(items.map((old, j) => j === i ? { ...old, [field]: value } : old))} />
             {(
-              ["title", "category", "poster", "video", "destination"] as const
+              ["title", "category", "destination"] as const
             ).map((k) => (
               <label key={k}>
                 {
                   {
                     title: "Display title",
                     category: "Filter category",
-                    poster: "Poster URL",
-                    video: "Video URL",
                     destination: "Tool or prompt link",
                   }[k]
                 }

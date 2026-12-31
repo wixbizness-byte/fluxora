@@ -2,6 +2,7 @@ export type Example = {
   title: string;
   category: string;
   poster: string;
+  ratio?: string;
   video: string;
   destination: string;
 };
@@ -67,6 +68,9 @@ export function validItem(x: Example) {
     typeof x.category === "string" &&
     !!x.category.trim() &&
     validURL(x.poster) &&
+    !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(x.poster) &&
+    x.poster !== x.video &&
+    (!x.ratio || x.ratio === "4:3" || x.ratio === "9:16") &&
     (x.video === "" || validURL(x.video)) &&
     validURL(x.destination)
   );

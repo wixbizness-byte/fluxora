@@ -226,20 +226,9 @@
   background: #25242c;
 }
 .fx-cine .film img,
-.fx-cine .film video,
 .fx-cine .cover img {
   width: 100%;
   height: 100%;
-}
-.fx-cine .film video {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
-}
-.fx-cine .film video[data-ready] {
-  opacity: 1;
 }
 .fx-cine .film.f1 {
   z-index: 2;
@@ -311,9 +300,6 @@
   }
   .fx-cine #reel[data-playing="true"] .film img {
     animation-play-state: running;
-  }
-  .fx-cine #reel[data-playing="true"] .film:has(video[data-ready]) img {
-    animation: none;
   }
   .fx-cine .filmname,
   .fx-cine .grid article,
@@ -926,3 +912,12 @@ body:has(.fx-cine dialog[open]) {
     font-size: clamp(18px, 1.3vw, 30px);
   }
 }
+
+.fx-cine .fan { container-type: size; }
+.fx-cine .film[data-ratio="4:3"] {
+  width: min(64cqw, 88cqh);
+  height: auto;
+  aspect-ratio: 4/3;
+  top: calc(50% - min(24cqw, 33cqh));
+}
+.fx-cine .film[data-ratio] img { object-fit: cover; }

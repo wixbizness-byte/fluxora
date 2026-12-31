@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   LayoutGrid,
   Maximize2,
+  Play,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -89,13 +90,6 @@ const posters: Record<string, string> = {
   "/showcase/pair.jpg": "pair",
   "/showcase/splash.jpg": "splash",
 };
-const clips: Record<string, string> = {
-  "/showcase/shoes.mp4": "shoes",
-  "/showcase/citrus.mp4": "citrus",
-  "/showcase/beauty.mp4": "beauty",
-  "/showcase/red.mp4": "red",
-};
-
 function Reel({
   items,
   select,
@@ -112,22 +106,9 @@ function Reel({
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const touch = useRef([0, 0]);
   const count = items.length;
   const active = visible && !modal && !paused && !limited;
-  // Only the visible center card may stream. Prefer the compressed local preview.
-  const showClip = visible && !modal && !limited;
-  useEffect(() => {
-    const player = video.current;
-    if (!player) return;
-    player.muted = true;
-    if (!active) player.pause();
-    else
-      void player.play().catch(() => {
-        /* The poster stays visible if autoplay is blocked. */
-      });
-  }, [active, index, showClip]);
   const rotate = active && !hover && !focused && count > 1;
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -216,13 +197,11 @@ function Reel({
       >
         {offsets.map((offset) => {
           const key = (index + offset + count) % count,
-            item = items[key],
-            clip = clips[item.video]
-              ? "/showcase/mini/" + clips[item.video] + ".mp4"
-              : item.video;
+            item = items[key];
           return (
             <button
               className={"film f" + (offset + 1)}
+              data-ratio={item.ratio || undefined}
               key={key}
               onClick={() => (offset ? move(offset) : select(item))}
               aria-label={
@@ -234,27 +213,11 @@ function Reel({
               }
             >
               <Poster item={item} hero />
-              {!offset && showClip && clip && (
-                <video
-                  ref={video}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  muted
-                  playsInline
-                  autoPlay={active}
-                  preload="none"
-                  loop
-                  disablePictureInPicture
-                  src={clip}
-                  onPlaying={(e) => (e.currentTarget.dataset.ready = "true")}
-                  onError={(e) => e.currentTarget.removeAttribute("data-ready")}
-                />
-              )}
               {!offset && (
                 <span className="filmname">
                   <span>{item.title}</span>
                   <i>
-                    <Maximize2 size={17} />
+                    {item.video ? <Play size={17} fill="currentColor" /> : <Maximize2 size={17} />}
                   </i>
                 </span>
               )}
@@ -345,10 +308,10 @@ export default function Cinematic({ items }: { items: Example[] }) {
               (category === "All" || item.category === category) && (
                 <article key={i}>
                   <button className="card" onClick={() => select(item)}>
-                    <span className="cover">
+                    <span className="cover" style={{ aspectRatio: item.ratio?.replace(":", "/") || undefined }}>
                       <Poster item={item} />
                       <span className="open">
-                        <ArrowUpRight />
+                        {item.video ? <Play fill="currentColor" /> : <ArrowUpRight />}
                       </span>
                     </span>
                     <strong>{item.title}</strong>

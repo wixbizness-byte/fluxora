@@ -12,7 +12,7 @@ import Cinematic from "./cinematic";
 import { queryOne } from "./lib/supabase";
 import { type Showcase, defaults, validItem } from "./showcase";
 import { unstable_cache } from "next/cache";
-import { HomeOutputGallery } from "./home-output-gallery";
+import { FeaturedVideo, HomeOutputGallery } from "./home-output-gallery";
 import {
   MESSENGER_COMMUNITY_URL,
   TELEGRAM_COMMUNITY_URL,
@@ -66,30 +66,30 @@ export default async function HomePage() {
             </a>
           </div>
           {content.tools.map((tool, i) => (
-            <a
+            <div
               className={styles.tool}
-              href={tool.button_url || "/tools"}
               key={tool.id}
             >
               <span className={styles.number} aria-hidden="true">
                 0{i + 1}
               </span>
-              <div className={styles.picture}>
+              <div className={styles.picture} style={{ aspectRatio: tool.card_ratio?.replace(":", "/") }}>
                 <Thumbnail
                   src={tool.image_url}
                   sizes="(max-width: 620px) 30vw, (min-width: 1024px) and (orientation: landscape) clamp(190px, 15vw, 340px), 230px"
                 />
+                {tool.video_url && <FeaturedVideo tool={tool} />}
               </div>
               <div className={styles.toolPreviewBody}>
                 <span>{tool.badge}</span>
                 <h3>{tool.title}</h3>
                 {tool.description && <p>{tool.description}</p>}
               </div>
-              <span className={styles.go}>
+              <a className={styles.go} aria-label={`${tool.button_label || "Open tool"} · ${tool.title}`} href={tool.button_url || "/tools"}>
                 <span>{tool.button_label || "Open tool"}</span>
                 <ArrowUpRight size={20} />
-              </span>
-            </a>
+              </a>
+            </div>
           ))}
         </section>
         <section
