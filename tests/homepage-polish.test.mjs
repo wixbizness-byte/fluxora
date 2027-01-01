@@ -82,7 +82,7 @@ test("the gallery mounts one collection at a time and keeps keyboard navigation"
 });
 
 test("the public site uses the same phone navigation and footer beyond the hero", () => {
-  for (const route of ["page","pricing/pricing-client","member/page","shop/page","shop/[slug]/page","refer/page","ref/[code]/page","checkout/page"]) {
+  for (const route of ["page","pricing/pricing-client","member/page","shop/page","shop/[slug]/page","refer/page","ref/[code]/page","checkout/checkout-client"]) {
     const page = read("app/"+route+".tsx");
     assert.match(page, /<FxNav /, route);
     assert.match(page, /<StudioFooter\s*\/>/, route);

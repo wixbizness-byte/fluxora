@@ -1,516 +1,189 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Gift, ImageIcon, LockKeyhole, X } from "lucide-react";
 import { FxNav } from "../fx-nav";
 import { StudioFooter } from "../studio-footer";
-import { AlertTriangle, ArrowRight, CalendarDays, Check, ChevronDown, Layers, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import {
-  fallbackAccessPlans,
-  type AccessPlan,
-  type PricingResource,
-} from "../content";
-import { isSupabaseConfigured, queryRows } from "../lib/supabase";
-import styles from "./pricing-page.module.css";
+import type { PricingResource } from "../content";
+import { PaymentOptions, PlanMark, Timeline } from "../billing/controls";
+import { catalogText, contact, duration, included, type Payments, type Plan, planUrl, peso, schedule, tier, title } from "../billing/plans";
+import b from "../billing/billing.module.css";
+import s from "./pricing-page.module.css";
 
-type PlanTier = "Tool" | "Premium" | "Creator";
-type PaymentCount = 1 | 2 | 3;
+const faqs = [
+  ["What can I use for free?", "After setup, open Tools to get your daily code. You can use 20 generations across eligible Tools. Your balance resets at midnight Philippine time. Unused generations don’t carry over."],
+  ["How does Tools only differ from Free?", "Free uses a daily code for 20 generations. With Tools only, use your member code for 30 days. The plan excludes paid plugins, the paid prompt library, courses and workflows."],
+  ["Which plans renew?", "Tools only covers 30 days. Pay again to continue. Premium and Creator are one-time purchases, even when you split the price into installments."],
+  ["How do installments work?", "Pay in two or three parts, 30 days apart, with no extra fees. Access starts after your first payment is verified. If you miss a payment, access pauses until you catch up. Magnific workflows unlock once Creator is fully paid."],
+  ["Can I upgrade from Premium to Creator?", "Yes. Message Fluxora on Telegram to arrange payment of the price difference."],
+  ["How do I activate my plan?", "Pay through GCash, then send your receipt and plan choice to Fluxora on Telegram for verification. Use the purchase link or code you receive to activate access. Your personal Canvas code is separate."],
+  ["Do I need technical experience?", "No. Start with a product photo and follow the instructions in your chosen Tool."],
+  ["Who runs Fluxora?", "Meimei Digital runs Fluxora and hosts the creator community on Telegram."],
+];
 
-const INTERVAL_DAYS = 30;
-
-const exactPlanCopy = {
-  premium: {
-    title: "Premium",
-    badge: "Starter",
-    description: "Everything you need to start creating with AI.",
-    price: 999,
-    lead: null,
-    features: [
-      ["Prompts", false],
-      ["Tools", false],
-      ["Custom GPTs", false],
-      ["Courses", false],
-      ["Web Access", false],
-    ] as const,
-  },
-  creator: {
-    title: "Creator",
-    badge: "Endgame",
-    description: "The full vault, from idea to finished result.",
-    price: 1999,
-    lead: "Everything in Premium, expanded",
-    features: [
-      ["Prompts+", false],
-      ["Tools+", false],
-      ["Custom GPTs+", false],
-      ["Courses+", false],
-      ["Web Access+", false],
-      ["Workflows", true],
-      ["Secret Methods", true],
-    ] as const,
-  },
-} as const;
-
-const toolsOnlyCopy = {
-  name: "Tools only",
-  monthly: 100,
-  description: "Just the Fluxora tools catalog, billed monthly.",
-  included: ["Every tool in the Fluxora tools catalog", "New tools as they are added"],
-  excluded: ["Prompts", "Custom GPTs", "Courses", "Web Access", "Workflows and Secret Methods"],
-  billing: "You pay ₱100 each month to keep access to the tools.",
+const descriptions = {
+  Tool: "For regular product photos and ads.",
+  Premium: "For creators who use prompts and plugins.",
+  Creator: "For projects that need full workflows.",
 };
+const types = { Tool: "Tools", CustomGPT: "Plugins", Workflow: "Workflows" } as const;
+const categories = ["Tool", "CustomGPT", "Workflow"] as const;
 
-const exactFaqs = [
-  ["What is the difference between Premium and Creator?", "Premium includes prompts, tools, Custom GPTs, courses, and web access. Creator expands all of those and adds Workflows and Secret Methods."],
-  ["How do installments work?", "Pick 2 or 3 months before checkout. Your first payment unlocks access right away, and the next payments are due every 30 days. The total is the same as paying in full. Creator members on installments cannot access Magnific workflows until the Creator plan is paid in full."],
-  ["What happens if I miss a payment?", "Your access pauses until the missed payment is settled. Nothing is deleted, and access returns as soon as you pay."],
-  ["Can I start with Premium and upgrade later?", "Yes. Pay the difference between Premium and Creator to upgrade. Message us in the community to arrange it."],
-  ["Is this a subscription?", "Premium and Creator are one-time purchases. Installments only split that one price into smaller payments. Tools only is the one monthly plan."],
-  ["What is Tools only?", "Access to the Fluxora tools catalog for ₱100 a month. It does not include prompts, Custom GPTs, courses, or anything else in Premium."],
-  ["Do I need technical experience?", "No. Fluxora is built around clear outcomes and guided steps rather than technical setup."],
-  ["Who is behind Fluxora?", "Meimei Digitals owns and runs Fluxora."],
-  ["Where does the community live?", "The Fluxora creator community is on Telegram."],
-] as const;
-
-function planTier(plan: AccessPlan): PlanTier {
-  if (plan.member_tier === "Tool" || plan.id === "tool") return "Tool";
-  if (plan.member_tier === "Creator" || plan.id === "creator") return "Creator";
-  return "Premium";
+function Art({resource}: {resource: PricingResource}) {
+  const [failed, setFailed] = useState(false);
+  if (!resource.image_url || failed) return <ImageIcon size={28} aria-hidden="true"/>;
+  // The public catalog uses multiple external media hosts.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={resource.image_url} alt="" loading="lazy" onError={() => setFailed(true)}/>;
 }
 
-function planTabLabel(plan: AccessPlan) {
-  return planTier(plan) === "Tool" ? "Tools" : planTier(plan);
+function PlanLink({plan, count}: {plan:Plan; count:Payments}) {
+  return plan.checkout_enabled
+    ? <a className={b.cta + (tier(plan) === "Premium" ? " " + b.primary : "")} href={planUrl("checkout",plan,count)}>
+        Choose {title(plan)} <ArrowRight size={18} aria-hidden="true"/>
+      </a>
+    : <span className={s.disabled}>Checkout unavailable</span>;
 }
 
-function resourceAllowed(resource: PricingResource, tier: PlanTier) {
-  if (tier === "Tool") return resource.tool_type === "Tool" && resource.access_level === "All";
-  if (tier === "Creator") return true;
-  return resource.access_level === "All" || resource.access_level === "Premium";
-}
-
-function categoryLabel(category: PricingResource["tool_type"]) {
-  if (category === "CustomGPT") return "Custom GPTs";
-  if (category === "Workflow") return "Workflows";
-  return "Tools";
-}
-
-function categoryOrder(tier: PlanTier): PricingResource["tool_type"][] {
-  if (tier === "Creator") return ["Workflow", "CustomGPT", "Tool"];
-  if (tier === "Premium") return ["CustomGPT", "Tool"];
-  return ["Tool"];
-}
-
-function priceLabel(plan: AccessPlan) {
-  const fallbackPrices: Record<string, number> = { tool: 100, premium: 999, creator: 1999 };
-  return `₱${Number(plan.price_php ?? fallbackPrices[plan.id] ?? 0).toLocaleString("en-PH")}`;
-}
-
-function peso(value: number) {
-  return `₱${value.toLocaleString("en-PH")}`;
-}
-
-function splitPrice(price: number, count: PaymentCount) {
-  const base = Math.floor(price / count);
-  const extra = price - base * count;
-  return Array.from({ length: count }, (_, index) => base + (index === 0 ? extra : 0));
-}
-
-function paymentPriceCopy(price: number, count: PaymentCount) {
-  if (count === 1) {
-    return {
-      amount: peso(price),
-      unit: "once",
-      note: "Paid once. No renewals.",
-    };
+function benefits(plan: Plan, resources: PricingResource[] | null) {
+  function countOf(type: PricingResource["tool_type"], name: string) {
+    const n = resources?.filter(r => included(r, plan) && r.tool_type === type).length;
+    return n ? n + " " + (n === 1 ? name.slice(0,-1) : name) : name;
   }
-
-  const parts = splitPrice(price, count);
-  const even = parts.every((part) => part === parts[0]);
-  return {
-    amount: peso(parts[0]),
-    unit: even ? `/month for ${count} months` : "today",
-    note: even
-      ? `Total ${peso(price)}, same as paying in full.`
-      : `Then ${peso(parts[1])} monthly for ${count - 1} more ${count - 1 === 1 ? "month" : "months"}. Total ${peso(price)}, same as paying in full.`,
-  };
+  if (tier(plan) === "Tool") return [countOf("Tool","Tools"), "No daily code needed", "Renew every " + duration(plan)];
+  const features = plan.features?.split(/\r?\n/).map(t => catalogText(t.replace(/^(?:\d+[.)]|[-•])\s+/, "").trim())).filter(Boolean) || [];
+  const standard = tier(plan) === "Premium" ? "Prompts|Tools|Plugins|Courses|Web Access" : "Prompts+|Tools+|Plugins+|Courses+|Web Access+|Workflows|Secret Methods";
+  if (features.length && features.join("|") !== standard) return features;
+  const catalog = countOf("Tool","Tools") + " and " + countOf("CustomGPT","plugins");
+  return tier(plan) === "Premium"
+    ? [catalog, "Prompt library", "Courses and web access"]
+    : ["Everything in Premium", catalog, countOf("Workflow","Workflows") + " and Secret Methods"];
 }
 
-function dueLabel(index: number) {
-  return index === 0 ? "Today" : `Day ${index * INTERVAL_DAYS}`;
-}
-
-export default function PricingClient() {
-  const [accessPlans, setAccessPlans] = useState<AccessPlan[]>(fallbackAccessPlans);
-  const [pricingResources, setPricingResources] = useState<PricingResource[]>([]);
-  const [selectedPlanId, setSelectedPlanId] = useState("tool");
-  const [selectedResource, setSelectedResource] = useState<PricingResource | null>(null);
-  const [openFaqId, setOpenFaqId] = useState<number | null>(null);
-  const [payments, setPayments] = useState<PaymentCount>(1);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const resourcesRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const initial = Number(new URLSearchParams(window.location.search).get("installments") || 1);
-    if (initial === 2 || initial === 3) setPayments(initial);
-  }, []);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured()) return;
-    let cancelled = false;
-
-    async function loadPricingCatalog() {
-      const [plansResult, resourcesResult] = await Promise.all([
-        queryRows<AccessPlan>("access_plans", "select=*&is_active=eq.true&order=sort_order.asc"),
-        queryRows<PricingResource>("pricing_resources_public", "select=*&order=sort_order.asc,title.asc"),
-      ]);
-
-      if (cancelled) return;
-      if (!plansResult.error && plansResult.data?.length) setAccessPlans(plansResult.data);
-      if (!resourcesResult.error && resourcesResult.data) setPricingResources(resourcesResult.data);
-    }
-
-    loadPricingCatalog().catch((error) => console.warn("Fluxora pricing fallback content is being used.", error));
-    return () => { cancelled = true; };
-  }, []);
-
-  const pricingPlans = useMemo(
-    () => accessPlans.filter((plan) => ["tool", "premium", "creator"].includes(plan.id)).sort((a, b) => a.sort_order - b.sort_order),
-    [accessPlans],
-  );
-  const selectedPlan = pricingPlans.find((plan) => plan.id === selectedPlanId) || pricingPlans[0];
-  const selectedTier = selectedPlan ? planTier(selectedPlan) : "Tool";
-  const selectedResources = useMemo(
-    () => pricingResources.filter((resource) => resourceAllowed(resource, selectedTier)),
-    [pricingResources, selectedTier],
-  );
-  const resourceCounts = useMemo(
-    () => categoryOrder(selectedTier)
-      .map((type) => ({ type, count: selectedResources.filter((resource) => resource.tool_type === type).length }))
-      .filter((entry) => entry.count > 0),
-    [selectedResources, selectedTier],
-  );
-  const primaryPlans = pricingPlans.filter((plan) => planTier(plan) !== "Tool");
-  const toolPlan = pricingPlans.find((plan) => planTier(plan) === "Tool");
-
-  useEffect(() => {
-    if (!selectedResource) return;
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSelectedResource(null);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    closeButtonRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [selectedResource]);
-
-  function choosePlan(planId: string, scrollToResources = false) {
-    setSelectedPlanId(planId);
-    setSelectedResource(null);
-    if (scrollToResources) {
-      window.requestAnimationFrame(() => resourcesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
-  }
-
-  function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (!pricingPlans.length || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const nextIndex = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? pricingPlans.length - 1
-        : (index + (event.key === "ArrowRight" ? 1 : -1) + pricingPlans.length) % pricingPlans.length;
-    choosePlan(pricingPlans[nextIndex].id);
-    document.getElementById(`pricing-resource-tab-${pricingPlans[nextIndex].id}`)?.focus();
-  }
-
-  function closePreview() {
-    setSelectedResource(null);
-    triggerRef.current?.focus();
-  }
-
-  return (
-    <div className={`${styles.pricingPage} fluxora-theme fx-studio`}>
-      <FxNav current="/pricing" action={{href:"/refer",label:"Refer & earn"}}/>
-
-      <main className={styles.main}>
-        <div className={styles.shell}>
-          <section className={styles.intro} aria-labelledby="pricing-heading">
-            <h1 id="pricing-heading">Choose your plan</h1>
-            <p>Pay once for Premium or Creator, or split the price into 2 or 3 monthly payments with no added fees.</p>
-
-            <fieldset className={styles.paymentChoice}>
-              <legend>How do you want to pay?</legend>
-              <div className={styles.paymentSegments}>
-                {([
-                  [1, "Pay in full", "One payment"],
-                  [2, "2 months", "2 payments"],
-                  [3, "3 months", "3 payments"],
-                ] as const).map(([count, label, sublabel]) => (
-                  <label className={payments === count ? styles.paymentSegmentActive : styles.paymentSegment} key={count}>
-                    <input
-                      type="radio"
-                      name="payment-count"
-                      value={count}
-                      checked={payments === count}
-                      onChange={() => setPayments(count)}
-                    />
-                    <span>{label}<small>{sublabel}</small></span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </section>
-
-          {primaryPlans.length ? (
-            <section className={styles.planGrid} aria-label="Fluxora access plans">
-              {primaryPlans.map((plan) => {
-                const tier = planTier(plan);
-                if (tier !== "Premium" && tier !== "Creator") return null;
-
-                const isCreator = tier === "Creator";
-                const copy = exactPlanCopy[plan.id as "premium" | "creator"];
-                const checkoutEnabled = plan.checkout_enabled !== false;
-                const display = paymentPriceCopy(copy.price, payments);
-                const schedule = splitPrice(copy.price, payments);
-                const checkoutUrl = `/checkout?plan=${encodeURIComponent(plan.id)}${payments > 1 ? `&installments=${payments}` : ""}`;
-                const cta = payments === 1 ? `Get ${copy.title}` : `Pay ${peso(schedule[0])} and start`;
-
-                return (
-                  <article
-                    className={[styles.planCard, isCreator ? styles.creatorPlan : styles.premiumPlan].join(" ")}
-                    key={plan.id}
-                  >
-                    <div className={styles.planHead}>
-                      <h2>{copy.title}</h2>
-                      <span className={styles.planBadge}>{copy.badge}</span>
-                    </div>
-
-                    <p className={styles.planDescription}>{copy.description}</p>
-
-                    <div className={styles.priceArea} aria-live="polite">
-                      <div className={styles.priceBlock} key={payments}>
-                        <strong>{display.amount}</strong>
-                        <span>{display.unit}</span>
-                      </div>
-                      <p className={styles.priceNote}>{display.note}</p>
-                    </div>
-
-                    {payments === 1 ? (
-                      <div className={styles.planDivider} aria-hidden="true" />
-                    ) : (
-                      <ol className={styles.paymentSchedule} aria-label={`${copy.title} payment schedule`}>
-                        {schedule.map((part, index) => (
-                          <li key={`${copy.title}-payment-${index}`}>
-                            <b>{peso(part)}</b>
-                            <span>{dueLabel(index)}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-
-                    {copy.lead ? (
-                      <div className={styles.creatorLead}>
-                        <span aria-hidden="true">+</span>
-                        <strong>{copy.lead}</strong>
-                      </div>
-                    ) : null}
-
-                    <ul className={styles.featureList}>
-                      {copy.features.map(([feature, creatorOnly]) => (
-                        <li key={feature}>
-                          <Check size={16} aria-hidden="true" />
-                          <span>{feature}</span>
-                          {creatorOnly ? <em className={styles.creatorOnlyPill}>Creator only</em> : null}
-                        </li>
-                      ))}
-                    </ul>
-
-                    {checkoutEnabled ? (
-                      <a className={isCreator ? styles.creatorButton : styles.premiumButton} href={checkoutUrl}>
-                        {cta}
-                      </a>
-                    ) : <span className={styles.disabledButton}>Checkout unavailable</span>}
-
-                    {payments > 1 ? (
-                      <p className={styles.planFine}>{payments} payments, {INTERVAL_DAYS} days apart. No added fees.</p>
-                    ) : null}
-                  </article>
-                );
-              })}
-            </section>
-          ) : null}
-
-          {toolPlan ? (
-            <aside className={styles.toolStrip} aria-labelledby="tool-plan-heading">
-              <div className={styles.toolStripInfo}>
-                <h2 id="tool-plan-heading">{toolsOnlyCopy.name}</h2>
-                <p>{toolsOnlyCopy.description}</p>
-                <small>Staying 10 months or more? <b>Premium includes every tool for ₱999 once.</b></small>
-              </div>
-
-              <div className={styles.toolStripPrice}>
-                <strong>₱100</strong>
-                <span>/month</span>
-              </div>
-
-              {toolPlan.checkout_enabled !== false ? (
-                <a className={styles.toolButton} href="/checkout?plan=tools-monthly">Get Tools only</a>
-              ) : <span className={styles.disabledButton}>Checkout unavailable</span>}
-
-              <details className={styles.toolDetails}>
-                <summary>What&apos;s in Tools only <ChevronDown size={16} aria-hidden="true" /></summary>
-                <div className={styles.toolDetailsGrid}>
-                  <div>
-                    <h3>Included</h3>
-                    <ul>
-                      {toolsOnlyCopy.included.map((item) => <li key={item}><Check size={15} aria-hidden="true" /><span>{item}</span></li>)}
-                    </ul>
-                  </div>
-                  <div className={styles.toolExcluded}>
-                    <h3>Not included</h3>
-                    <ul>
-                      {toolsOnlyCopy.excluded.map((item) => <li key={item}><X size={15} aria-hidden="true" /><span>{item}</span></li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <h3>Billing</h3>
-                    <p>{toolsOnlyCopy.billing}</p>
-                    <a href="/tools">See every tool in the catalog</a>
-                  </div>
-                </div>
-              </details>
-            </aside>
-          ) : null}
-
-          <p className={styles.installmentTerms}>
-            <CalendarDays size={18} aria-hidden="true" />
-            <span><b>How installments work:</b> your first payment unlocks access right away. The next payments are due every 30 days. If a payment is missed, access pauses until it&apos;s settled.</span>
-          </p>
-
-          {payments > 1 ? (
-            <p className={styles.installmentRestriction}>
-              <AlertTriangle size={18} aria-hidden="true" />
-              <span><b>Creator installment notice:</b> Magnific workflows are not available until your Creator plan has been paid in full.</span>
-            </p>
-          ) : null}
-
-          {selectedPlan ? (
-            <section className={styles.resourcesSection} ref={resourcesRef} aria-labelledby="resources-heading">
-              <div className={styles.sectionIntro}>
-                <p className={styles.eyebrow}>Included resources</p>
-                <h2 id="resources-heading">See what comes with your access.</h2>
-                <p>Switch tiers to compare the live Fluxora catalog before checkout.</p>
-              </div>
-
-              <div className={styles.resourceTabs} role="tablist" aria-label="Compare included resources by tier">
-                {pricingPlans.map((plan, index) => (
-                  <button
-                    className={plan.id === selectedPlan.id ? styles.resourceTabActive : styles.resourceTab}
-                    id={`pricing-resource-tab-${plan.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={plan.id === selectedPlan.id}
-                    aria-controls="pricing-resource-panel"
-                    key={plan.id}
-                    onClick={() => choosePlan(plan.id)}
-                    onKeyDown={(event) => handleTabKeys(event, index)}
-                  >
-                    {planTabLabel(plan)}
-                  </button>
-                ))}
-              </div>
-
-              <div className={styles.resourcePanel} id="pricing-resource-panel" role="tabpanel" aria-labelledby={`pricing-resource-tab-${selectedPlan.id}`}>
-                <div className={styles.resourceSummary}>
-                  <div>
-                    <span>{planTabLabel(selectedPlan)} access</span>
-                    <strong>{priceLabel(selectedPlan)}{selectedTier === "Tool" ? "/month" : ""}</strong>
-                  </div>
-                  <div className={styles.countList}>
-                    {resourceCounts.map(({ type, count }) => <span key={type}><b>{count}</b> {categoryLabel(type)}</span>)}
-                  </div>
-                </div>
-
-                <div className={styles.resourceGroups}>
-                  {categoryOrder(selectedTier).map((type) => {
-                    const resources = selectedResources.filter((resource) => resource.tool_type === type);
-                    if (!resources.length) return null;
-                    return (
-                      <section className={styles.resourceGroup} key={type}>
-                        <div className={styles.resourceHeading}><h3>{categoryLabel(type)}</h3><span>{resources.length}</span></div>
-                        <div className={styles.resourceGrid}>
-                          {resources.map((resource) => (
-                            <button
-                              className={styles.resourceCard}
-                              type="button"
-                              key={resource.slug}
-                              onClick={(event) => {
-                                triggerRef.current = event.currentTarget;
-                                setSelectedResource(resource);
-                              }}
-                            >
-                              <div className={styles.resourceImage}>{resource.image_url ? <img src={resource.image_url} alt="" /> : <Layers size={24} aria-hidden="true" />}</div>
-                              <span className={styles.resourceType}>{resource.tool_type}</span>
-                              <strong>{resource.title}</strong>
-                              {resource.short_description ? <small>{resource.short_description}</small> : null}
-                              <em>View preview <ArrowRight size={14} aria-hidden="true" /></em>
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    );
-                  })}
-                  {!selectedResources.length ? <p className={styles.emptyState}>Included resources will appear here when the pricing catalog is available.</p> : null}
-                </div>
-              </div>
-            </section>
-          ) : null}
-
-          <section className={styles.faqSection} aria-labelledby="faq-heading">
-            <div className={styles.sectionIntro}>
-              <h2 id="faq-heading">Questions before you pay</h2>
-              <p>Still unsure? Ask in the community before you buy.</p>
-            </div>
-            <div className={styles.faqList}>
-              {exactFaqs.map(([question, answer], index) => {
-                const open = openFaqId === index;
-                return (
-                  <article className={styles.faqItem} key={question}>
-                    <h3>
-                      <button type="button" aria-expanded={open} aria-controls={`faq-answer-${index}`} onClick={() => setOpenFaqId(open ? null : index)}>
-                        <span>{question}</span>
-                        <ChevronDown size={18} aria-hidden="true" />
-                      </button>
-                    </h3>
-                    {open ? <div id={`faq-answer-${index}`} className={styles.faqAnswer}><p>{answer}</p></div> : null}
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-      </main>
-
-      <StudioFooter/>
-
-      {selectedResource && selectedPlan ? (
-        <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closePreview(); }}>
-          <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="resource-preview-title" aria-describedby="resource-preview-description">
-            <button className={styles.modalClose} ref={closeButtonRef} type="button" onClick={closePreview} aria-label="Close resource preview"><X size={18} aria-hidden="true" /></button>
-            <div className={styles.modalImage}>{selectedResource.image_url ? <img src={selectedResource.image_url} alt="" /> : <Layers size={30} aria-hidden="true" />}</div>
-            <div className={styles.modalBody}>
-              <span>Included with {planTabLabel(selectedPlan)}</span>
-              <h2 id="resource-preview-title">{selectedResource.title}</h2>
-              <p id="resource-preview-description">{selectedResource.short_description || "Included with this Fluxora access tier."}</p>
-              <a className={styles.primaryButton} href={selectedTier === "Tool" ? "/checkout?plan=tools-monthly" : `/checkout?plan=${encodeURIComponent(selectedPlan.id)}${payments > 1 ? `&installments=${payments}` : ""}`}>
-                Buy {planTabLabel(selectedPlan)} access <ArrowRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </section>
-        </div>
-      ) : null}
+function PlanCard({ plan, count, resources, active, onBrowse }: {
+  plan: Plan; count: Payments; resources: PricingResource[] | null; active: boolean; onBrowse: () => void;
+}) {
+  const kind = tier(plan);
+  const parts = schedule(plan, count);
+  const split = parts.length > 1;
+  return <article className={s.offer} data-kind={kind} data-active={active} aria-label={title(plan)}>
+    <div className={s.mark}><PlanMark plan={plan}/></div>
+    <h2>{title(plan)}</h2>
+    <p className={s.description}>{descriptions[kind]}</p>
+    <div className={s.price} aria-live="polite">
+      <div><strong>{peso(parts[0].amount)}</strong><span>{split ? "today" : kind === "Tool" ? "/ month" : "once"}</span></div>
+      <p>{split ? peso(plan.price_php) + " total · No added fees" : kind === "Tool" ? duration(plan) + " of access" : "No recurring payments"}</p>
     </div>
-  );
+    <PlanLink plan={plan} count={count}/>
+    {split && <Timeline plan={plan} count={count}/>}
+    <ul>{benefits(plan, resources).map((item,i) => <li key={i}><Check size={16} aria-hidden="true"/>{item}</li>)}</ul>
+    {split && kind === "Creator" && <p className={s.notice}><LockKeyhole size={15} aria-hidden="true"/>Magnific workflows unlock after the final payment.</p>}
+    <button className={s.explore} onClick={onBrowse}>See what’s included <ChevronDown size={16} aria-hidden="true"/></button>
+  </article>;
+}
+
+function Resources({ plan, resources, count }: {plan: Plan; resources: PricingResource[] | null; count: Payments}) {
+  const [preview, setPreview] = useState<PricingResource | null>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const [expanded,setExpanded] = useState(false);
+  const items = resources?.filter(item => included(item,plan)) ?? [];
+  const [category,setCategory] = useState<PricingResource["tool_type"] | "All">("All");
+  const visible = category === "All" ? items : items.filter(r => r.tool_type === category);
+  if (!items.length) return <p className={s.unavailable}>{resources ? "No resources listed for this plan yet." : "We couldn’t load the catalog."} <a className={b.link} href="/tools">Browse Tools</a></p>;
+  return <>
+    <div className={s.filters} role="group" aria-label="Resource type">
+      {(["All",...categories] as const).map(key => {
+        const n = key === "All" ? items.length : items.filter(r=>r.tool_type===key).length;
+        return n ? <button key={key} aria-pressed={category === key} onClick={()=>{setCategory(key);setExpanded(false);}}>
+          {key === "All" ? "All" : types[key]} <span>{n}</span></button> : null;
+      })}
+    </div>
+    <div className={s.gallery}>
+      {visible.slice(0, expanded ? undefined : 4).map(resource =>
+        <button key={resource.slug} onClick={() => {setPreview(resource); modal.current?.showModal();}}>
+          <span className={s.art}><Art resource={resource}/></span>
+          <span className={s.caption}>{types[resource.tool_type]} <ArrowUpRight size={16}/></span>
+          <strong>{catalogText(resource.title)}</strong>
+        </button>)}
+    </div>
+    {visible.length > 4 && <button className={b.link} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      {expanded ? "Show fewer" : "Show all " + visible.length} <ChevronDown size={16}/></button>}
+    <dialog className={s.dialog} ref={modal} aria-labelledby="resource-title" onClose={()=>setPreview(null)}
+      onClick={e=>{if(e.target===e.currentTarget) modal.current?.close();}}>
+      <div>
+        <button className={s.close} aria-label="Close preview" onClick={()=>modal.current?.close()}><X size={20}/></button>
+        {preview && <>
+          <div className={s.fullArt}><Art key={preview.slug} resource={preview}/></div>
+          <div className={s.details}>
+            <h2 id="resource-title">{catalogText(preview.title)}</h2>
+            <p>{catalogText(preview.short_description || "Included with " + title(plan))}</p>
+            {count > 1 && tier(plan)==="Creator" && <p>Magnific workflows require full payment.</p>}
+            <PlanLink plan={plan} count={count}/>
+          </div>
+        </>}
+      </div>
+    </dialog>
+  </>;
+}
+
+export default function PricingClient({plans,resources,initialId,initialCount}: {
+  plans: Plan[]; resources: PricingResource[] | null; initialId:string; initialCount:Payments;
+}) {
+  const [count,setCount] = useState(initialCount);
+  const [selectedId,setSelected] = useState(initialId);
+  const selected = plans.find(p => p.id === selectedId) || plans[0];
+  const [catalogId,setCatalog] = useState(initialId);
+  const current = plans.find(p=>p.id === catalogId) || selected;
+  const section = useRef<HTMLHeadingElement>(null);
+  function choose(plan: Plan, n: Payments, browse=false) {
+    setSelected(plan.id);
+    setCount(n);
+    setCatalog(plan.id);
+    const url = new URL(location.href);
+    url.searchParams.set("plan",plan.id);
+    url.searchParams.set("installments",String(n));
+    window.history.replaceState(null,"",url);
+    if (browse) requestAnimationFrame(()=>{section.current?.focus({preventScroll:true});section.current?.scrollIntoView({behavior:"instant"});});
+  }
+  return <div className={b.page + " fluxora-theme fx-studio"}>
+    <FxNav current="/pricing" action={{href:"/redeem",label:"Redeem code"}}/>
+    <main className={s.main}>
+      <div className={s.wrap}>
+        <header className={s.intro}>
+          <div><h1>Choose your plan</h1><p><a href="/start" className={s.freeIntro}>Start free</a> with 20 generations a day on eligible Tools.</p></div>
+          {plans.some(p=>tier(p)!=="Tool") && <PaymentOptions label="Premium and Creator payments" count={count} onChange={n=>choose(selected,n)}/>}
+        </header>
+        {plans.length ? <>
+          <div className={s.mobile} role="group" aria-label="Choose a plan to compare">
+            {plans.map(p=><button key={p.id} aria-pressed={p.id===selected.id} onClick={()=>choose(p,count)}>
+              {title(p)}<span>{peso(p.price_php)}</span></button>)}
+          </div>
+          <section className={s.grid} aria-label="Paid plans">
+            {plans.map(plan=><PlanCard key={plan.id} plan={plan} count={count} resources={resources}
+              active={plan.id===selected.id} onBrowse={()=>choose(plan,count,true)}/>)}
+          </section>
+          {count>1 && <p className={s.termsNote}>Payments are 30 days apart. A missed payment pauses access until you catch up.</p>}
+        </> : <p role="alert" className={s.unavailable}>Paid plans are unavailable right now. <a href="/pricing" className={b.link}>Reload pricing</a></p>}
+        <section className={s.free}>
+          <div><Gift aria-hidden="true" size={23}/><h2>Free</h2></div>
+          <p>20 generations a day on eligible Tools. No payment required.</p>
+          <a className={b.link} href="/start">Get started <ArrowRight size={18}/></a>
+        </section>
+        {current && <section className={s.catalog}>
+          <div className={s.sectionHead}>
+            <h2 ref={section} tabIndex={-1}>What’s included</h2>
+            <div className={s.switcher} role="group" aria-label="Compare included resources">
+              {plans.map(plan=><button key={plan.id} onClick={()=>setCatalog(plan.id)} aria-pressed={current.id===plan.id}>{title(plan)}</button>)}
+            </div>
+          </div>
+          <Resources key={current.id} plan={current} resources={resources} count={count}/>
+        </section>}
+        <section className={s.faq}>
+          <div><h2>Before you buy</h2><a className={b.link} href={contact} target="_blank" rel="noopener noreferrer">Ask on Telegram <ArrowUpRight size={17}/></a></div>
+          <div>{faqs.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
+        </section>
+      </div>
+    </main>
+    <StudioFooter/>
+  </div>;
 }

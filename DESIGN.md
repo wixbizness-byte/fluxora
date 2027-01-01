@@ -52,3 +52,7 @@ On landscape screens at least 1024px wide, size the header and opening campaign 
 ## Admin workspace
 
 The /admin content dashboard uses a collapsible charcoal sidebar, a light editing surface and violet actions. On smaller screens, the menu opens as a modal drawer. Overview counts and search results use loaded homepage content. Editing a record opens one form at a time. Showcase changes publish together, while other homepage changes save per record. Orders, Shop, Membership links, Onboarding and Accounts retain their separate pages.
+
+## Pricing and checkout
+
+Show the full cost alongside the amount due today. Premium and Creator share the one, two and three payment options. Tools only stays monthly. Place any remainder in the first payment and space later payments 30 days apart. Use published plan prices on both pages. Keep Free setup separate from purchases. If the selected offer or payment recipient cannot be verified, hide transfer instructions until the buyer can review a valid choice. GCash confirmation is manual through Telegram.
