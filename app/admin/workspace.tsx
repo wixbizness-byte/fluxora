@@ -9,6 +9,7 @@ import {
   GalleryHorizontalEnd,
   Image as ImageIcon,
   LayoutDashboard,
+  ListChecks,
   Link2,
   LogOut,
   Menu,
@@ -52,6 +53,7 @@ const billing = [
 const pages = [
   ["/admin/orders", "Orders", ReceiptText],
   ["/admin/shop", "Shop", ShoppingBag],
+  ["/admin/tasks", "Community tasks", ListChecks],
   ["/admin/redeem", "Membership links", Link2],
   ["/admin/start", "Onboarding", PanelsTopLeft],
   ["/admin/accounts", "Accounts", UsersRound],

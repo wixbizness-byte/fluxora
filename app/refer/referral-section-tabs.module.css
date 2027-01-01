@@ -10,3 +10,6 @@
 .shell .activeTab{background:#723bfa;color:white}
 .shell .panel{border-radius:16px;background:#f8f7fc;padding:12px 0 24px}
 .shell .panel:has([data-referral-welcome]){background:transparent;padding-top:0}
+
+.taskPanel {padding: 16px 0 64px; min-width:0;}
+.shell :is(.tab, .activeTab, .taskPanel):focus-visible {outline:2px solid #e6dcff;outline-offset:3px}

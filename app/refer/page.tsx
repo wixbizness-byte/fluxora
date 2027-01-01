@@ -7,28 +7,32 @@ import styles from "./referral-section-tabs.module.css";
 
 export const metadata: Metadata = {
   title: "Refer & Earn | Fluxora",
-  description: "Share your Fluxora referral link, manage Premium-day rewards, use referral tools, and climb permanent referral ranks.",
+  description:
+    "Share your Fluxora referral link, manage Premium-day rewards, complete community tasks, and climb permanent referral ranks.",
 };
 
-
-
-export default function ReferPage() {
+export default async function ReferPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
   return (
     <div className={`fluxora-theme fx-studio ${styles.page}`}>
-      <FxNav current="/refer" action={{href:"/pricing",label:"Pricing"}}/>
+      <FxNav current="/refer" action={{ href: "/pricing", label: "Pricing" }} />
       <main className={styles.main}>
         <PageContainer>
           <section className={styles.intro} aria-labelledby="refer-heading">
             <Badge variant="brand">Refer & Earn</Badge>
-            <h1 id="refer-heading">Referral rewards</h1>
-            <p>
-              Share your link, track referrals and check your rewards.
-            </p>
+            <h1 id="refer-heading">Community rewards</h1>
+            <p>Invite friends or complete tasks to earn Premium days.</p>
           </section>
         </PageContainer>
-        <ReferralSectionTabs />
+        <ReferralSectionTabs
+          initialTab={tab === "task" || tab === "ranks" ? tab : "rewards"}
+        />
       </main>
-      <StudioFooter/>
+      <StudioFooter />
     </div>
   );
 }

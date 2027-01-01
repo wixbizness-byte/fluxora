@@ -56,3 +56,7 @@ The /admin content dashboard uses a collapsible charcoal sidebar, a light editin
 ## Pricing and checkout
 
 Show the full cost alongside the amount due today. Premium and Creator share the one, two and three payment options. Tools only stays monthly. Place any remainder in the first payment and space later payments 30 days apart. Use published plan prices on both pages. Keep Free setup separate from purchases. If the selected offer or payment recipient cannot be verified, hide transfer instructions until the buyer can review a valid choice. GCash confirmation is manual through Telegram.
+
+## Community tasks
+
+On /refer, Task sits between Rewards and Ranks. Put the Premium duration, deadline in Philippine time and available awards beside the brief. Keep a member’s submission status visible after a task closes. Community contributions stay private for review. Social engagement is never a condition for receiving a reward.
