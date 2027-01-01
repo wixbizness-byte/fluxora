@@ -43,7 +43,11 @@ grant select,insert,update(screening,state,reviewer,reviewed_at,expires_at,note,
 create function public.community_can_enter(p_member uuid) returns boolean
 language sql stable security invoker set search_path='' as $$
   select exists(select 1 from public.members m where m.id=p_member
-    and m.status::text in ('inactive','active','expired')
+    -- Some expired Free accounts retain a duration in the status column.
+    -- Active access and paid origins are ruled out by the shared checks below.
+    and lower(btrim(m.status::text)) in ('inactive','active','expired','3 hours','1 day',
+      '1 week','2 weeks','3 weeks','1 month','3 months','6 months','1 year',
+      'google_trial','referral_trial')
     and not coalesce(m.is_admin,false)
     and (public.daily_free_tool_eligibility_v1(m.id)->>'eligible')='true'
     and public.resolve_effective_access(m.id)->>'effectiveLabel'='Public')
