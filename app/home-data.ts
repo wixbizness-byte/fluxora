@@ -4,7 +4,7 @@ export type HomeGalleryImage = {
   id: string;
   image_url: string;
   video_url?: string | null;
-  card_ratio?: "4:3" | "9:16" | null;
+  card_ratio?: "4:3" | "3:4" | "9:16" | null;
   target_url: string;
   cta_label: string;
   alt_text: string;
@@ -20,7 +20,7 @@ export type HomeToolPreview = {
   description: string;
   image_url: string;
   video_url?: string | null;
-  card_ratio?: "4:3" | "9:16" | null;
+  card_ratio?: "4:3" | "3:4" | "9:16" | null;
   button_label: string;
   button_url: string;
   sort_order: number;

@@ -59,7 +59,7 @@ export default function CardMedia({
         style={{
           aspectRatio:
             ratio.replace(":", "/") || (kind === "hero" ? "9/16" : "4/3"),
-          width: ratio === "4:3" ? 160 : 90,
+          width: ratio === "4:3" ? 160 : ratio === "3:4" ? 120 : 90,
         }}
       >
         {validURL(poster) && !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(poster) ? (
@@ -77,7 +77,8 @@ export default function CardMedia({
         >
           <option value="">Default layout</option>
           <option value="4:3">4:3 · Landscape</option>
-          <option value="9:16">9:16 · Portrait</option>
+          <option value="3:4">3:4 · Portrait</option>
+          <option value="9:16">9:16 · Tall portrait</option>
         </select>
       </label>
       {(["poster", "video"] as const).map((field) => (

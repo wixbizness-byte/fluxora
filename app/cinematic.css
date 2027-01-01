@@ -914,6 +914,9 @@ body:has(.fx-cine dialog[open]) {
 }
 
 .fx-cine .fan { container-type: size; }
+.fx-cine .film[data-ratio="3:4"] {
+  aspect-ratio: 3/4;
+}
 .fx-cine .film[data-ratio="4:3"] {
   width: min(64cqw, 88cqh);
   height: auto;

@@ -70,7 +70,7 @@ export function validItem(x: Example) {
     validURL(x.poster) &&
     !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(x.poster) &&
     x.poster !== x.video &&
-    (!x.ratio || x.ratio === "4:3" || x.ratio === "9:16") &&
+    (!x.ratio || ["4:3", "3:4", "9:16"].includes(x.ratio)) &&
     (x.video === "" || validURL(x.video)) &&
     validURL(x.destination)
   );
