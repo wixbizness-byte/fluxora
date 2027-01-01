@@ -98,6 +98,98 @@ const posters: Record<string, string> = {
   "/showcase/pair.jpg": "pair",
   "/showcase/splash.jpg": "splash",
 };
+function Preview({ item }: { item: Example }) {
+  return (
+    <video
+      aria-hidden="true"
+      muted
+      loop
+      autoPlay
+      playsInline
+      src={item.video}
+      style={{
+        position: "absolute",
+        inset: 0,
+        height: "100%",
+        pointerEvents: "none",
+        opacity: 0,
+      }}
+      onPlaying={(e) => { e.currentTarget.style.opacity = "1"; }}
+      onError={(e) => { e.currentTarget.style.opacity = "0"; }}
+    />
+  );
+}
+
+function useCampaignPreview(category: string, modal: boolean) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<number | null>(null);
+  useEffect(() => {
+    const root = grid.current;
+    if (!root || modal) return;
+    const touch = matchMedia("(hover: none) and (pointer: coarse)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-preview]"));
+    let pointer: { x: number; y: number } | null = null;
+    function track(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      pointer = event.type === "pointerleave" ? null : { x: event.clientX, y: event.clientY };
+      schedule();
+    }
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (document.hidden || reduced.matches) return setPreview(null);
+      if (!touch.matches) {
+        const hovered = pointer && document.elementFromPoint(pointer.x, pointer.y)?.closest(".card")?.querySelector<HTMLElement>("[data-preview]");
+        return setPreview(hovered ? Number(hovered.dataset.preview) : null);
+      }
+      let best = Infinity;
+      let next: number | null = null;
+      const bounds = grid.current?.getBoundingClientRect();
+      if (!bounds) return;
+      const start = Math.max(0, bounds.left);
+      const end = Math.min(innerWidth, bounds.right);
+      for (const card of cards) {
+        const { top, bottom, height, left, right } = card.getBoundingClientRect();
+        const visible = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        const width = right - left;
+        const shown = Math.min(right, end) - Math.max(left, start);
+        if (!height || !width || visible < Math.min(height, innerHeight) * 0.6 || shown < width * 0.75) continue;
+        const distance = Math.hypot(left + right - start - end, top + bottom - innerHeight);
+        if (distance < best) {
+          best = distance;
+          next = Number(card.dataset.preview);
+        }
+      }
+      setPreview(next);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    schedule();
+    root.addEventListener("scroll", schedule, { passive: true });
+    root.addEventListener("pointermove", track);
+    root.addEventListener("pointerleave", track);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    touch.addEventListener("change", schedule);
+    reduced.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeEventListener("scroll", schedule);
+      root.removeEventListener("pointermove", track);
+      root.removeEventListener("pointerleave", track);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      touch.removeEventListener("change", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
+  }, [category, modal]);
+  return { grid, preview: modal ? null : preview };
+}
+
 function Reel({
   items,
   select,
@@ -221,25 +313,7 @@ function Reel({
               }
             >
               <Poster item={item} hero />
-              {!offset && active && item.video && (
-                <video
-                  aria-hidden="true"
-                  muted
-                  loop
-                  autoPlay
-                  playsInline
-                  src={item.video}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    height: "100%",
-                    pointerEvents: "none",
-                    opacity: 0,
-                  }}
-                  onPlaying={(e) => { e.currentTarget.style.opacity = "1"; }}
-                  onError={(e) => { e.currentTarget.style.opacity = "0"; }}
-                />
-              )}
+              {!offset && active && item.video && <Preview item={item} />}
               {!offset && (
                 <span className="filmname">
                   <span>{item.title}</span>
@@ -279,6 +353,7 @@ function Reel({
 export default function Cinematic({ items }: { items: Example[] }) {
   const [category, filter] = useState("All");
   const [selected, select] = useState<Example | null>(null);
+  const { grid, preview } = useCampaignPreview(category, !!selected);
   const categories = [
     "All",
     ...new Set(items.map((x) => x.category).filter((x) => x !== "All")),
@@ -311,7 +386,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
               </a>
             </div>
           </div>
-          {items.length > 0 && <Reel items={items} select={select} modal={!!selected} />}
+          {items.length > 0 && <Reel items={items} select={select} modal={!!selected || preview !== null} />}
         </div>
       </section>
       {items.length > 0 && <section className="wrap examples" aria-label="Made with Fluxora">
@@ -329,14 +404,15 @@ export default function Cinematic({ items }: { items: Example[] }) {
             ))}
           </div>
         </div>
-        <div className="grid" key={category}>
+        <div ref={grid} className="grid" key={category}>
           {items.map(
             (item, i) =>
               (category === "All" || item.category === category) && (
                 <article key={i}>
                   <button className="card" onClick={() => select(item)}>
-                    <span className="cover" style={{ aspectRatio: item.ratio?.replace(":", "/") || undefined }}>
+                    <span data-preview={item.video ? i : undefined} className="cover" style={{ aspectRatio: item.ratio?.replace(":", "/") || undefined }}>
                       <Poster item={item} />
+                      {preview === i && item.video && <Preview item={item} />}
                       <span className="open">
                         {item.video ? <Play fill="currentColor" /> : <ArrowUpRight />}
                       </span>
