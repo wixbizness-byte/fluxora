@@ -18,7 +18,16 @@ function CampaignDialog({ item, close }: { item: Example; close: () => void }) {
     <dialog
       aria-label={item.title}
       ref={(el) => {
-        if (el && !el.open) el.showModal();
+        if (el && !el.open) {
+          el.showModal();
+          // Start inside the click that opened the dialog. Keep native controls
+          // available if the browser requires another tap.
+          const player = el.querySelector("video");
+          if (player) {
+            player.muted = false;
+            void player.play().catch(() => {});
+          }
+        }
       }}
       onClose={close}
       onClick={(e) => {
@@ -38,7 +47,6 @@ function CampaignDialog({ item, close }: { item: Example; close: () => void }) {
             controls
             autoPlay
             playsInline
-            muted
             poster={item.poster}
             src={item.video}
             onError={() => fail(true)}
@@ -213,6 +221,25 @@ function Reel({
               }
             >
               <Poster item={item} hero />
+              {!offset && active && item.video && (
+                <video
+                  aria-hidden="true"
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  src={item.video}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    height: "100%",
+                    pointerEvents: "none",
+                    opacity: 0,
+                  }}
+                  onPlaying={(e) => { e.currentTarget.style.opacity = "1"; }}
+                  onError={(e) => { e.currentTarget.style.opacity = "0"; }}
+                />
+              )}
               {!offset && (
                 <span className="filmname">
                   <span>{item.title}</span>
