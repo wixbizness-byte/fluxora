@@ -34,7 +34,7 @@ export default function CardMedia({
         if (file.type !== "video/mp4" || !file.size || file.size > 95 * 1024 * 1024)
           throw Error("Choose an MP4 up to 95 MB.");
       } else if (
-        !file.type.startsWith("image/") ||
+        file.type === "video/mp4" ||
         !file.size ||
         file.size > 10 * 1024 * 1024
       ) {

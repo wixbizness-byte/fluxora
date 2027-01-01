@@ -284,10 +284,10 @@ export default function Cinematic({ items }: { items: Example[] }) {
               </a>
             </div>
           </div>
-          <Reel items={items} select={select} modal={!!selected} />
+          {items.length > 0 && <Reel items={items} select={select} modal={!!selected} />}
         </div>
       </section>
-      <section className="wrap examples" aria-label="Made with Fluxora">
+      {items.length > 0 && <section className="wrap examples" aria-label="Made with Fluxora">
         <div className="section-top">
           <h2>Made with Fluxora</h2>
           <div className="chips">
@@ -321,7 +321,7 @@ export default function Cinematic({ items }: { items: Example[] }) {
               ),
           )}
         </div>
-      </section>
+      </section>}
       {selected && (
         <CampaignDialog item={selected} close={() => select(null)} />
       )}

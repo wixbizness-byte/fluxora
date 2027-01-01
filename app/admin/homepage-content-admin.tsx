@@ -215,6 +215,14 @@ export default function HomepageContentAdmin({
   return (
     <>
       <div hidden={section !== "overview"}>
+        {drafts.has("showcase") && (
+          <div role="status" className={styles.notice}>
+            Campaign changes are unpublished. The homepage still shows the last published list.{" "}
+            <button type="button" onClick={() => select("campaigns", 0)}>
+              Review and publish campaigns
+            </button>
+          </div>
+        )}
         <ContentIndex entries={entries} select={select} unavailable={unavailable} />
       </div>
       <div className={styles.panel} hidden={section === "overview"}>

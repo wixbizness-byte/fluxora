@@ -10,7 +10,7 @@ import { StudioFooter } from "./studio-footer";
 import { FxNav } from "./fx-nav";
 import Cinematic from "./cinematic";
 import { queryOne } from "./lib/supabase";
-import { type Showcase, defaults, validItem } from "./showcase";
+import { type Showcase, validItem } from "./showcase";
 import { unstable_cache } from "next/cache";
 import { FeaturedVideo, HomeOutputGallery } from "./home-output-gallery";
 import {
@@ -35,11 +35,11 @@ const campaigns = unstable_cache(
       "homepage_showcase",
       "select=items&id=eq.main",
     );
-    if (error || !Array.isArray(data?.items)) return defaults;
+    if (error || !Array.isArray(data?.items)) return [];
     const items = data.items.filter(validItem).slice(0, 10);
-    return items.length ? items : defaults;
+    return items;
   },
-  ["fx-showcase-v1"],
+  ["fx-showcase-v2"],
   { revalidate: 60 },
 );
 

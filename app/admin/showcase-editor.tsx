@@ -22,7 +22,7 @@ export default function ShowcaseEditor({
   function change(next: Example[]) {
     set(next);
     dirty(true);
-    status("Unsaved changes");
+    status("Unpublished changes. Publish showcase to update the homepage.");
   }
   function move(i: number, j: number) {
     const next = items.slice();
@@ -31,20 +31,31 @@ export default function ShowcaseEditor({
     choose(j);
   }
   async function save() {
-    const invalid = items.findIndex((item) => !validItem(item));
+    const blank = (item: Example) =>
+      !item.title.trim() && !item.category.trim() && !item.poster && !item.video &&
+      item.destination === "/tools" && !item.ratio;
+    const ready = items.filter((item) => !blank(item));
+    const invalid = items.findIndex((item) => !blank(item) && !validItem(item));
     if (invalid !== -1) {
       choose(invalid);
       status(
-        "Enter a title, category, poster and destination for each item. Use https:// URLs or local paths starting with /.",
+        "Nothing published. Complete or remove this campaign first. Check the title, category, image and destination.",
       );
       return;
     }
+    if (!ready.length) {
+      status("Complete at least one campaign before publishing.");
+      return;
+    }
+    if (ready.length !== items.length &&
+        !window.confirm("Discard empty campaign slots and publish the remaining campaigns?")) return;
     lock(true);
     status("Saving…");
     try {
-      const { data, error } = await updateRow<Showcase>("homepage_showcase", "main", { items });
+      const { data, error } = await updateRow<Showcase>("homepage_showcase", "main", { items: ready });
       if (!data || error) throw new Error(error?.message || "No changes published.");
       set(data.items);
+      choose(Math.min(record, data.items.length - 1));
       dirty(false);
       status("Published. Allow a minute for the homepage to refresh.");
     } catch (e) {
@@ -118,10 +129,11 @@ export default function ShowcaseEditor({
                   disabled={items.length === 1}
                   onClick={() => {
                     change(items.filter((_, j) => j !== i));
+                    status("Removed from draft. Publish showcase to remove it from the homepage.");
                     choose(Math.min(i, items.length - 2));
                   }}
                 >
-                  Remove
+                  Remove from draft
                 </button>
               </div>
             </fieldset>
