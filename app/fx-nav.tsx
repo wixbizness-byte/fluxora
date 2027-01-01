@@ -22,7 +22,7 @@ const paths = [
 ];
 export function FxNav({
   current,
-  action = { href: "/trial", label: "Try for free" },
+  action = { href: "/start", label: "Start free" },
 }: {
   current: string;
   action?: { href: string; label: string };

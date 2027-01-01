@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, FileText, Gift, LogOut, TicketCheck, UserRound, Wrench } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { isFreeAccount } from "./free-account";
 import NextBestActionPanel from "./next-best-action-panel";
 import { useMemberSession, type MemberPortalResponse } from "./member-auth-gate";
 import { visibleOptionalMemberData, type OptionalMemberData } from "./member-overview-state";
@@ -166,12 +167,12 @@ export function MemberAccountHero() {
   const member = memberPortal?.member;
   const email = memberPortal?.email || "";
   const isAdmin = memberPortal?.role === "admin";
-  const isFree = memberPortal?.role === "free";
+  const isFree = memberPortal?.role === "free" || isFreeAccount(member);
   const displayName = profile?.displayName || profile?.username || email || (isAdmin ? "Fluxora admin" : "Fluxora member");
   const username = profile?.username || "";
   const expiry = member?.creator_preview_active ? member.creator_preview_expires_at : member?.expires_at;
-  const access = member?.effective_access || member?.tier || (isAdmin ? "Admin" : isFree ? "Free" : "—");
-  const status = member?.status || (isAdmin ? "Active" : isFree ? "Free account" : "—");
+  const access = isFree ? "Free" : member?.effective_access || member?.tier || (isAdmin ? "Admin" : "—");
+  const status = isFree ? "Free account" : member?.status || (isAdmin ? "Active" : "—");
 
   return <section className={styles.accountHero} aria-labelledby="member-account-heading">
     <div className={styles.identityBlock}>
@@ -213,9 +214,9 @@ export function MemberOverview() {
   const { memberPortal, progression, activity, progressionLoading, activityLoading } = useMemberOverviewData();
   const member = memberPortal?.member;
   const level = progression?.level?.level;
-  const isFree = memberPortal?.role === "free";
-  const access = member?.effective_access || member?.tier || (memberPortal?.role === "admin" ? "Admin" : isFree ? "Free" : "—");
-  const status = member?.status || (isFree ? "Free account" : undefined);
+  const isFree = memberPortal?.role === "free" || isFreeAccount(member);
+  const access = isFree ? "Free" : member?.effective_access || member?.tier || (memberPortal?.role === "admin" ? "Admin" : "—");
+  const status = isFree ? "Free account" : member?.status;
   const metrics = useMemo(() => [
     { label: "Current access", value: access, note: status },
     { label: "Level", value: typeof level === "number" ? `Level ${level}` : "—", note: progression?.level?.name, loading: progressionLoading },

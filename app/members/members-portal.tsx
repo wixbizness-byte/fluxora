@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
+import { isFreeAccount } from "../member/free-account";
 import styles from "./members.module.css";
 
 type Member = {
   id: string;
   access_code: string;
   gmail: string;
-  tier: "Tool" | "Premium" | "Creator";
+  tier: "Member" | "Tool" | "Premium" | "Creator";
   status: string;
   access_origin?: string | null;
   creator_preview_expires_at?: string | null;
@@ -202,7 +203,8 @@ export default function MembersPortal() {
 
   const overLimit = data?.tracked_over_limit ?? trackedDevices.length > trackedLimit;
   const previewActive = Boolean(member.creator_preview_active);
-  const effectiveAccess = member.effective_access || member.tier;
+  const free = isFreeAccount(member);
+  const effectiveAccess = free ? "Free" : member.effective_access || member.tier;
 
   return (
     <main className={styles.page}>
@@ -223,10 +225,17 @@ export default function MembersPortal() {
 
       <section className={styles.summaryGrid} aria-label="Access summary">
         <article><span>Access</span><strong>{effectiveAccess}</strong></article>
-        <article><span>Status</span><strong>{member.status}</strong></article>
+        <article><span>Status</span><strong>{free ? "Free account" : member.status}</strong></article>
         <article><span>{previewActive ? "Creator Preview expires" : "Membership expires"}</span><strong className={styles.smallStrong}>{formatDate(previewActive ? member.creator_preview_expires_at : member.expires_at)}</strong></article>
         {previewActive && <article><span>Base membership</span><strong>{member.tier}</strong></article>}
       </section>
+
+      {free && (
+        <section className={styles.infoPanel}>
+          <strong>Free daily generations</strong>
+          <p>Open <a href="/tools">Tools</a> for today’s free code and remaining generations. Your personal code stays the same.</p>
+        </section>
+      )}
 
       {previewActive && (
         <section className={styles.infoPanel}>

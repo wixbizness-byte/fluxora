@@ -16,6 +16,7 @@ export type MemberPortalResponse = {
     creator_preview_active?: boolean;
     creator_preview_expires_at?: string | null;
     effective_access?: string;
+    access_origin?: string | null;
   };
   error?: string;
 };
