@@ -1,33 +1,188 @@
-.panel { margin: 0 0 32px; padding: 26px; border: 1px solid #dfdcea; border-radius: 22px; background: linear-gradient(145deg,#fff,#faf9ff); box-shadow: 0 12px 32px rgba(35,31,80,.05); }
-.heading, .sectionTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
-.heading > div > span { color: #6655f5; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.heading h2 { margin: 7px 0; font-size: 30px; letter-spacing: -.035em; }
-.heading p, .sectionTitle p { margin: 0; color: #6d6d78; line-height: 1.55; }
-.heading > a { flex: 0 0 auto; padding: 10px 13px; border: 1px solid #dfdcea; border-radius: 11px; color: #6655f5; background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
-.notice { min-height: 20px; margin: 14px 0 0; color: #757580; font-size: 12px; }
-.sectionBlock { margin-top: 26px; padding-top: 24px; border-top: 1px solid #e8e6ef; }
-.sectionTitle h3 { margin: 0 0 6px; font-size: 21px; }
-.sectionTitle strong { padding: 6px 9px; border-radius: 999px; color: #6655f5; background: #f0efff; font-size: 11px; white-space: nowrap; }
-.rowGroup { margin-top: 20px; }
-.rowGroup h4 { margin: 0 0 10px; color: #44444f; font-size: 13px; }
-.itemGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.itemGridThree { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
-.itemCard, .faqCard { padding: 14px; border: 1px solid #e1dfe8; border-radius: 15px; background: #fff; }
-.preview { width: 86px; aspect-ratio: 9/16; overflow: hidden; margin-bottom: 12px; border-radius: 10px; background: #f3f2f7; }
-.previewWide { width: 100%; height: 120px; overflow: hidden; margin-bottom: 12px; border-radius: 10px; background: #f3f2f7; }
-.preview img, .previewWide img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.preview span, .previewWide span { height: 100%; display: grid; place-items: center; color: #9997a2; font-size: 11px; }
-.itemCard label, .faqCard label { display: grid; gap: 5px; margin-top: 9px; color: #5d5c67; font-size: 11px; font-weight: 700; }
-.itemCard select, .itemCard input:not([type="checkbox"]), .itemCard textarea, .faqCard input:not([type="checkbox"]), .faqCard textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid #dfdce8; border-radius: 9px; color: #22222a; background: #fff; font: inherit; font-weight: 500; outline: 0; }
-.itemCard textarea, .faqCard textarea { min-height: 76px; resize: vertical; }
-.toggle { display: flex !important; align-items: center; gap: 7px !important; }
-.itemCard button, .faqCard button { width: 100%; min-height: 38px; margin-top: 12px; border: 0; border-radius: 9px; color: #fff; background: #6655f5; font-size: 12px; font-weight: 800; cursor: pointer; }
-.itemCard button:disabled, .faqCard button:disabled { opacity: .55; cursor: wait; }
-.faqGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
-.faqCard > span { color: #6655f5; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-@media (max-width: 900px) { .itemGrid, .itemGridThree { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 620px) { .panel { padding: 18px; } .heading, .sectionTitle { flex-direction: column; } .itemGrid, .itemGridThree, .faqGrid { grid-template-columns: 1fr; } }
-
-.itemCard, .itemCard label, .itemCard input { min-width: 0; max-width: 100%; }
-.itemCard :is(input, select, textarea):focus-visible { outline: 2px solid #723bfa; outline-offset: 2px; }
-.itemCard small { overflow-wrap: anywhere; }
+.panel {
+  max-width: 1000px;
+}
+.picker,
+.move,
+.showActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.picker {
+  margin-bottom: 20px;
+}
+.picker select {
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+}
+.panel button,
+.picker select {
+  background: white;
+  border: 1px solid #d7dae5;
+  color: var(--ink);
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.panel button:hover {
+  border-color: var(--violet);
+}
+.panel button:disabled {
+  opacity: 0.5;
+}
+.notice {
+  margin: 14px 0;
+  font-size: 14px;
+  color: var(--sub);
+}
+.itemCard,
+.faqCard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  min-width: 0;
+  background: white;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  margin: 0;
+}
+.itemCard h2,
+.faqCard h2,
+.move,
+.faqCard label,
+.itemCard > small {
+  grid-column: 1/-1;
+}
+.itemCard legend {
+  font-weight: 600;
+  color: var(--violet);
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+.itemCard > div:has(input[type="file"]) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #f0f1f6;
+  color: var(--sub);
+  border-radius: 10px;
+  max-width: 100%;
+  font-size: 12px;
+}
+.preview img {
+  object-fit: contain;
+}
+.itemCard small:empty {
+  display: none;
+}
+.panel label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-weight: 550;
+  color: #434757;
+  min-width: 0;
+  font-size: 13px;
+}
+.panel input:not([type="checkbox"]),
+.panel textarea,
+.itemCard select {
+  background: white;
+  border: 1px solid #d2d5df;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 400;
+}
+.panel textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+.panel input[type="file"] {
+  font-size: 12px;
+  padding: 6px;
+}
+.panel input::file-selector-button {
+  border: none;
+  border-radius: 5px;
+  font: inherit;
+  padding: 8px;
+  background: var(--accent);
+  color: #5228c3;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.panel .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--violet);
+}
+.itemCard > button,
+.faqCard > button,
+.showActions button:last-child {
+  background: var(--violet);
+  color: white;
+  justify-self: end;
+  border-color: transparent;
+}
+.itemCard > button:hover,
+.faqCard > button:hover,
+.showActions button:last-child:hover {
+  background: #5127bd;
+}
+.move button:last-child {
+  color: #a11b34;
+  margin-left: auto;
+}
+@media (max-width: 700px) {
+  .itemCard,
+  .faqCard {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .panel input:not([type="checkbox"]),
+  .panel textarea,
+  .panel select {
+    font-size: 16px;
+  }
+  .panel button {
+    font-size: 13px;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+  .picker select {
+    flex: auto;
+    width: 100%;
+  }
+  .move {
+    gap: 5px;
+  }
+  .move button:last-child {
+    margin: 0;
+  }
+  .itemCard > button,
+  .faqCard > button {
+    width: 100%;
+  }
+}

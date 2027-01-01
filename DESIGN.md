@@ -48,3 +48,7 @@ Both Start creating actions enter /start. Google sign-in happens in Tools so cre
 ## Desktop landing page
 
 On landscape screens at least 1024px wide, size the header and opening campaign together to fill the available browser height. Align the navigation, campaign, lower sections and footer to the same edges. Keep the centered preview at 9:16 with its controls visible. Give each main section a screen on 16:9 displays, allowing longer content and open questions to grow naturally. The closing action shares the final view with the footer. Preserve the compact phone layout and normal page scrolling.
+
+## Admin workspace
+
+The /admin content dashboard uses a collapsible charcoal sidebar, a light editing surface and violet actions. On smaller screens, the menu opens as a modal drawer. Overview counts and search results use loaded homepage content. Editing a record opens one form at a time. Showcase changes publish together, while other homepage changes save per record. Orders, Shop, Membership links, Onboarding and Accounts retain their separate pages.

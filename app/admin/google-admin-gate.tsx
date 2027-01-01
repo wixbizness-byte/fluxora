@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import AdminClient from "./admin-client";
+import Workspace, { Access } from "./workspace";
 import { getSession, isSupabaseConfigured, type SupabaseSession } from "../lib/supabase";
 import styles from "./admin.module.css";
 
@@ -43,7 +43,10 @@ async function consumeGoogleOAuthRedirect(): Promise<{ session: SupabaseSession 
   });
 
   if (!response.ok) {
-    return { session: null, error: "Google sign-in completed, but the Supabase user session could not be loaded." };
+    return {
+      session: null,
+      error: "Google sign-in completed, but the Supabase user session could not be loaded.",
+    };
   }
 
   const user = await response.json();
@@ -64,9 +67,15 @@ async function consumeGoogleOAuthRedirect(): Promise<{ session: SupabaseSession 
   return { session, error: "" };
 }
 
-export default function GoogleAdminGate({ children }: { children?: ReactNode }) {
+export default function GoogleAdminGate({
+  children,
+  workspace = false,
+}: {
+  children?: ReactNode;
+  workspace?: boolean;
+}) {
   const [ready, setReady] = useState(false);
-  const [hasSession, setHasSession] = useState(false);
+  const [session, setSession] = useState<SupabaseSession | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -82,14 +91,14 @@ export default function GoogleAdminGate({ children }: { children?: ReactNode }) 
       if (cancelled) return;
       if (oauth.error) setError(oauth.error);
       if (oauth.session) {
-        setHasSession(true);
+        setSession(oauth.session);
         setReady(true);
         return;
       }
 
       const existing = await getSession();
       if (cancelled) return;
-      setHasSession(Boolean(existing));
+      setSession(existing);
       setReady(true);
     }
 
@@ -118,6 +127,10 @@ export default function GoogleAdminGate({ children }: { children?: ReactNode }) 
     window.location.assign(authorize.toString());
   }
 
+  if (workspace) {
+    if (ready && session) return <Workspace session={session} />;
+    return <Access loading={!ready} login={loginWithGoogle} error={error} />;
+  }
   if (!ready) {
     return (
       <section className={styles.authState} aria-live="polite" aria-busy="true">
@@ -130,8 +143,8 @@ export default function GoogleAdminGate({ children }: { children?: ReactNode }) 
     );
   }
 
-  if (hasSession) {
-    return children ?? <AdminClient />;
+  if (session) {
+    return children;
   }
 
   return (
@@ -139,9 +152,18 @@ export default function GoogleAdminGate({ children }: { children?: ReactNode }) 
       <div className={styles.loginCard}>
         <span className={styles.kicker}>Protected workspace</span>
         <h1 id="admin-login-heading">Fluxora Admin</h1>
-        <p>Sign in with the authorized Google account. Access is still restricted by the existing <code>site_admins</code> table.</p>
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <button className={styles.primaryAction} type="button" onClick={loginWithGoogle}>Sign in with Google</button>
+        <p>
+          Sign in with the authorized Google account. Access is still restricted by the existing{" "}
+          <code>site_admins</code> table.
+        </p>
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+        <button className={styles.primaryAction} type="button" onClick={loginWithGoogle}>
+          Sign in with Google
+        </button>
       </div>
     </section>
   );
