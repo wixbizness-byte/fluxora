@@ -8,6 +8,7 @@ const ADMIN_LINKS = [
   { href: "/admin/start", label: "Start" },
   { href: "/admin/shop", label: "Shop" },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/redeem", label: "Membership links" },
   { href: "/member", label: "Member" },
 ];
 

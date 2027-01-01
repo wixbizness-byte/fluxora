@@ -15,8 +15,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/redeem", destination: "/prompts/redeem", permanent: false },
-      { source: "/redeem/admin", destination: "/prompts/redeem/admin", permanent: false },
+      { source: "/prompts/redeem", destination: "/redeem", permanent: false },
+      { source: "/prompts/redeem/admin", destination: "/admin/redeem", permanent: false },
+      { source: "/redeem/admin", destination: "/admin/redeem", permanent: false },
     ];
   },
   async rewrites() {

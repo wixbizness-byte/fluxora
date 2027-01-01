@@ -1,0 +1,53 @@
+.screen {
+  --violet:#b7a2ff;
+  min-height:100svh; display:grid; grid-template-columns:minmax(0,1fr); place-items:center;
+  padding:48px 20px; color:#f7f7fa; background:#18181c; color-scheme:dark;
+  font:16px/1.5 var(--font-inter),Inter,system-ui,sans-serif;
+}
+.card {
+  width:min(100%,520px); min-width:0; overflow-wrap:anywhere;
+  padding:clamp(24px,5vw,40px); background:#232328; border:1px solid #38383f; border-radius:24px;
+}
+.brand,.row,.primary,.secondary,.link,.back { display:flex; align-items:center; gap:8px }
+.brand { font-weight:750; font-size:20px; letter-spacing:-.04em; margin-bottom:32px; width:fit-content }
+.brand::before { content:""; width:32px; height:32px; background:url(/fluxora-logo.svg) center/contain no-repeat }
+.card h1,.card h2 { font-family:inherit; font-weight:700; color:inherit; text-wrap:balance; margin:0 }
+.card h1 { font-size:clamp(28px,5vw,36px); letter-spacing:-.04em; line-height:1.1; margin-bottom:12px }
+.card h2 { font-size:20px; letter-spacing:-.02em }
+.card p,.card small { color:#c0bfc9; margin:0 }
+.card small { display:block; font-size:14px; line-height:1.5; font-weight:400 }
+.stack,.field,.box { display:grid; grid-template-columns:minmax(0,1fr); min-width:0 }
+.stack { margin-top:24px; gap:16px }
+.stack p:empty { display:none }
+.field { gap:8px; font-size:15px; font-weight:600 }
+.card input:not([type=checkbox]),.card select {
+  display:block; width:100%; min-width:0; padding:12px 14px; border:1px solid #696871;
+  border-radius:12px; color:#fafafa; font:400 16px/1.5 var(--font-inter),sans-serif;
+  background:#18181c; min-height:48px;
+}
+.card input::placeholder { color:#aaa9b3 }
+.card :focus-visible { outline:3px solid var(--violet); outline-offset:3px }
+.card input[type=checkbox] { accent-color:var(--violet); width:18px; height:18px; vertical-align:middle }
+.row { flex-wrap:wrap; justify-content:space-between }
+.row>* { min-width:0 }
+.primary,.secondary,.link,.back {
+  justify-content:center; cursor:pointer; border:0; font:inherit; font-weight:600; text-decoration:none;
+}
+.primary,.secondary { padding:14px 16px; border-radius:12px; min-height:48px; width:100% }
+.primary { color:#18181c; background:#b9f500 }
+.primary:hover { background:#cafb46 }
+.secondary { background:#3c3b44; color:white }
+.link,.back { background:none; color:#c6b6ff; padding:4px 0; min-height:44px; font-size:15px }
+.back { margin:12px auto 0; width:fit-content }
+.link:hover,.back:hover { text-decoration:underline }
+.card button:disabled { opacity:.65; cursor:wait }
+.box { background:#302c42; color:#f7f7fa; padding:16px; border-radius:12px; gap:4px }
+.card .error { color:#ffced3; font-size:15px; background:#49252d; padding:12px; border-radius:12px }
+.pill { color:var(--violet); font-size:14px; font-weight:600; letter-spacing:0 }
+.line { border-top:1px solid #484750; padding-top:16px }
+.code { font:600 16px/1.6 ui-monospace,monospace; user-select:all; overflow-wrap:anywhere }
+@media(max-width:540px) {
+  .screen { padding:32px 20px; background:#232328 }
+  .card { padding:0; border:0; border-radius:0 }
+  .brand { margin-bottom:24px }
+}
